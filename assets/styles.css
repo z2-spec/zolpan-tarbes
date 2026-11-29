@@ -2057,7 +2057,8 @@ a.pdv-phone:hover { text-decoration: underline; }
 .m3d-badge-z { left: 25%; }
 .m3d-badge-t { left: 75%; }
 
-/* Nombre de magasins derriere un logo regroupe. */
+/* Nombre de magasins derriere un logo regroupe. Cliquable : le clic passe au
+   bouton parent et cadre le groupe, ce qui separe les points exacts. */
 .m3d-count {
   position: absolute;
   top: -10px;
@@ -2076,7 +2077,13 @@ a.pdv-phone:hover { text-decoration: underline; }
   line-height: 1;
   letter-spacing: 0;
   font-variant-numeric: tabular-nums;
-  pointer-events: none;
+  cursor: pointer;
+  transition: transform .16s var(--ease), background .16s;
+}
+.m3d-pin:hover .m3d-count,
+.m3d-pin:focus-visible .m3d-count {
+  transform: scale(1.14);
+  background: var(--green-700);
 }
 
 .m3d-pin:hover .m3d-badge,

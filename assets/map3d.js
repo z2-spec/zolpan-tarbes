@@ -319,8 +319,11 @@
 
     /* Les pastilles rapetissent quand on s'eloigne : a l'echelle de la France
        elles se chevauchent moins, et au plus pres elles reprennent leur taille
-       pleine. Une seule variable CSS suffit pour tout le calque. */
+       pleine. Une seule variable CSS suffit pour tout le calque.
+       Sur un ecran de telephone la reduction s'arrete a 0,72 : en dessous, la
+       cible tombe sous 30 px et le pouce rate la pastille. */
     var s = view.z <= 6 ? 0.58 : view.z <= 8 ? 0.68 : view.z <= 10 ? 0.8 : view.z <= 12 ? 0.9 : 1;
+    if (window.innerWidth <= 620) s = Math.max(s, 0.72);
     el.pins.style.setProperty("--pin-s", String(s));
 
     for (var i = 0; i < clusters.length; i++) {
@@ -341,7 +344,7 @@
 
       var label = c.single
         ? STORES[c.ids[0]].n
-        : c.ids.length + " points de vente";
+        : c.ids.length + " points de vente · cliquez pour séparer";
       /* Le nom accessible sort du contenu du bouton : un aria-label separe
          ferait echouer label-content-name-mismatch des que le libelle visible
          ne s'y retrouve pas mot pour mot. */
@@ -616,9 +619,13 @@
     var z = Math.min(zw, zh);
     if (!isFinite(z)) z = Math.round(view.z) + 2;
 
-    /* Progression bornee : un cran au minimum, quatre au maximum, pour que le
-       clic donne toujours un changement visible sans sauter dix niveaux. */
-    z = Math.round(clamp(z, Math.round(view.z) + 1, Math.min(MAX_Z, Math.round(view.z) + 4)));
+    /* Le zoom utile est celui qui remplit le cadre avec le groupe : au-dela,
+       les magasins sortent de l'ecran et on perd justement ceux qu'on veut
+       voir. Un groupe naît dans une seule cellule de 110 px, il tient donc
+       toujours au zoom courant : le cadrage ne peut que monter, jamais
+       dezoomer sous les pieds du visiteur. */
+    z = clamp(Math.round(z), Math.round(view.z) + 1, MAX_Z);
+
     flyTo((minLa + maxLa) / 2, (minLn + maxLn) / 2, z, 640);
   }
 
