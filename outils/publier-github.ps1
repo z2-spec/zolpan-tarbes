@@ -108,10 +108,18 @@ if (-not $existe) {
 $urlPropre = "https://github.com/$Utilisateur/$Repo.git"
 $urlToken = "https://$Utilisateur`:$Token@github.com/$Utilisateur/$Repo.git"
 
+# Les commandes natives ecrivent sur stderr meme quand elles reussissent :
+# on baisse la garde le temps du bloc, puis on la remonte.
+$ErrorActionPreference = "Continue"
 & $gitExe remote remove origin 2>$null | Out-Null
-& $gitExe remote add origin $urlToken
+& $gitExe remote add origin $urlToken 2>$null | Out-Null
+& $gitExe remote set-url origin $urlToken 2>$null | Out-Null
 & $gitExe push -u origin $Branche
-& $gitExe remote set-url origin $urlPropre
+$pushCode = $LASTEXITCODE
+& $gitExe remote set-url origin $urlPropre 2>$null | Out-Null
+$ErrorActionPreference = "Stop"
+
+if ($pushCode -ne 0) { throw "push echoue (code $pushCode)" }
 "push termine, remote nettoye"
 
 # --- 3. Pages ---
