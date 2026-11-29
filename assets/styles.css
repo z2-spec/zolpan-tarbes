@@ -3490,8 +3490,21 @@ a.card:hover .card-go svg { transform: translateX(3px); }
 }
 .shop-empty a { color: var(--green-700); font-weight: 700; text-decoration: underline; }
 
-/* ---------- 31.5 Notes de bas de catalogue ---------- */
-.shop-notes {
+/* Lien vers l'index statique : la liste complete, sans JavaScript. */
+.shop-alt {
+  margin-top: 16px;
+  font-size: .84rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.shop-alt a {
+  color: var(--green-700);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- 31.5 Notes de bas de catalogue ---------- */.shop-notes {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: clamp(20px, 3vw, 40px);

@@ -44,7 +44,7 @@
     a.innerHTML =
       '<a class="pcard-media" href="produit.html?p=' + encodeURIComponent(p.slug) + '" aria-label="' + p.nom + '">' +
         '<img src="' + p.photo + '-800.jpg" srcset="' + p.photo + '-480.jpg 480w, ' + p.photo + '-800.jpg 800w, ' + p.photo + '-1280.jpg 1280w" ' +
-        'sizes="(max-width:640px) 90vw, (max-width:1100px) 45vw, 300px" alt="" width="800" height="600" loading="lazy" decoding="async">' +
+        'sizes="(max-width:640px) 90vw, (max-width:1100px) 45vw, 300px" alt="" width="800" height="450" loading="lazy" decoding="async">' +
         '<span class="pcard-fam">' + fam.court + '</span>' +
       '</a>' +
       '<div class="pcard-body">' +

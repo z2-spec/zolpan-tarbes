@@ -37,6 +37,8 @@
       "name": "Zolpan Tarbes",
       "url": "https://z2-spec.github.io/zolpan-tarbes/",
       "image": "https://z2-spec.github.io/zolpan-tarbes/assets/og.png",
+      "logo": "https://z2-spec.github.io/zolpan-tarbes/assets/og.png",
+      "description": "Magasin de peintures, rev\u00eatements murs et sols, pr\u00e9paration et outillage. Conseil et mise \u00e0 la teinte sur place.",
       "address": {
         "@type": "PostalAddress",
         "streetAddress": "Chemin de Cognac",
@@ -46,9 +48,32 @@
         "addressCountry": "FR"
       },
       "geo": { "@type": "GeoCoordinates", "latitude": 43.237656, "longitude": 0.045728 },
+      "hasMap": "https://www.google.com/maps?q=Zolpan+Tarbes+Chemin+de+Cognac+65000+Tarbes",
       "telephone": "+33562518080",
+      "faxNumber": "+33562937851",
       "priceRange": "\u20ac\u20ac",
-      "currenciesAccepted": "EUR"
+      "currenciesAccepted": "EUR",
+      "openingHoursSpecification": [
+        {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+          "opens": "07:30",
+          "closes": "12:00"
+        },
+        {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+          "opens": "13:30",
+          "closes": "17:30"
+        }
+      ],
+      "areaServed": [
+        { "@type": "City", "name": "Tarbes" },
+        { "@type": "City", "name": "Lourdes" },
+        { "@type": "City", "name": "Lannemezan" },
+        { "@type": "City", "name": "Pau" }
+      ],
+      "parentOrganization": { "@type": "Organization", "name": "Zolpan" }
     },
     {
       "@type": "CollectionPage",
@@ -56,7 +81,8 @@
       "url": "https://z2-spec.github.io/zolpan-tarbes/catalogue.html",
       "name": "Catalogue et achat en ligne",
       "inLanguage": "fr-FR",
-      "about": { "@id": "https://z2-spec.github.io/zolpan-tarbes/#magasin" }
+      "about": { "@id": "https://z2-spec.github.io/zolpan-tarbes/#magasin" },
+      "isPartOf": { "@id": "https://z2-spec.github.io/zolpan-tarbes/#magasin" }
     },
     {
       "@type": "BreadcrumbList",
@@ -129,6 +155,7 @@
           <div class="mega-col">
             <span class="mega-kicker">Acheter en ligne</span>
             <a href="catalogue.html">Tout le catalogue</a>
+            <a href="produits.html">Les 50 références</a>
             <a href="catalogue.html?famille=interieur">Peintures intérieures</a>
             <a href="catalogue.html?famille=sols">Sols et étanchéité</a>
             <a href="catalogue.html?famille=preparation">Préparation et outillage</a>
@@ -308,6 +335,11 @@
 
       <p class="shop-count" id="shop-count" aria-live="polite"></p>
 
+      <p class="shop-alt">
+        Pour lire, imprimer ou comparer d'un seul coup d'œil :
+        <a href="produits.html">la liste complète des 50 références</a>, en page fixe.
+      </p>
+
       <div class="shop-grid" id="shop-grid"></div>
 
       <p class="shop-empty" id="shop-empty" hidden>
@@ -389,6 +421,7 @@
         <h3>Acheter</h3>
         <ul>
           <li><a href="catalogue.html">Tout le catalogue</a></li>
+          <li><a href="produits.html">Les 50 références</a></li>
           <li><a href="catalogue.html?famille=interieur">Peintures intérieures</a></li>
           <li><a href="catalogue.html?famille=sols">Sols et étanchéité</a></li>
           <li><a href="panier.html">Mon panier</a></li>

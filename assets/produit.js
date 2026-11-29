@@ -94,7 +94,7 @@
     a.className = "pcard pcard--mini";
     a.innerHTML =
       '<a class="pcard-media" href="produit.html?p=' + encodeURIComponent(q.slug) + '">' +
-        '<img src="' + q.photo + '-480.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">' +
+        '<img src="' + q.photo + '-480.jpg" alt="" width="480" height="270" loading="lazy" decoding="async">' +
       '</a>' +
       '<div class="pcard-body">' +
         '<p class="pcard-marque">' + q.marque + ' · ' + q.finition + '</p>' +
