@@ -10,3 +10,7 @@ desktop.ini
 .vscode/
 .idea/
 *.swp
+
+# CI en attente : le jeton GitHub n'a pas la portee « workflow ».
+# Retirer cette ligne apres avoir coche « workflow » sur le jeton.
+.github/workflows/securite.yml

@@ -1,29 +1,68 @@
 # _headers — en-têtes de sécurité réels.
 #
-# GitHub Pages ne lit pas ce fichier : il sert uniquement si le site est publié
-# sur Cloudflare Pages ou Netlify. Il est conservé ici pour que la migration
-# vers un domaine propre + Cloudflare se fasse sans rien réécrire.
+# GitHub Pages ne lit pas ce fichier. Il est appliqué tel quel par
+# Cloudflare Pages (et par Netlify) dès que le site y est publié : c'est la
+# seule façon de poser un vrai Content-Security-Policy, un HSTS et un
+# frame-ancestors — un <meta> ne peut pas porter ces trois-là.
 #
-# Sur GitHub Pages, les mêmes règles vivent en <meta> dans les 14 pages HTML,
-# posées par outils/securite.ps1 — sauf frame-ancestors et HSTS, qu'un <meta>
-# ne peut pas porter.
+# Sur GitHub Pages, les règles équivalentes vivent en <meta> dans les 14 pages,
+# posées par outils/securite.ps1. La politique CSP doit rester identique dans
+# les deux endroits : outils/verifier-securite.py compare les deux et échoue
+# si elles divergent.
 
 /*
-  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-qOhFsq0QMV2REqNwk5hGH5bZE9SkX6gt6yeyKdYPv+U='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: https://data.geopf.fr; connect-src 'self'; frame-src 'none'; form-action 'self'; manifest-src 'self'; frame-ancestors 'none'; upgrade-insecure-requests
-  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-qOhFsq0QMV2REqNwk5hGH5bZE9SkX6gt6yeyKdYPv+U='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https://data.geopf.fr; connect-src 'self'; media-src 'self'; worker-src 'none'; frame-src 'none'; frame-ancestors 'none'; form-action 'self'; manifest-src 'self'; upgrade-insecure-requests
+  Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=(), usb=(), serial=(), bluetooth=(), midi=(), magnetometer=(), gyroscope=(), accelerometer=(), display-capture=(), interest-cohort=()
+  Permissions-Policy: accelerometer=(), ambient-light-sensor=(), autoplay=(), battery=(), bluetooth=(), camera=(), display-capture=(), encrypted-media=(), geolocation=(), gyroscope=(), hid=(), idle-detection=(), interest-cohort=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), publickey-credentials-get=(), screen-wake-lock=(), serial=(), speaker-selection=(), sync-xhr=(), usb=(), web-share=(), xr-spatial-tracking=()
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Resource-Policy: same-origin
   X-Permitted-Cross-Domain-Policies: none
+  X-DNS-Prefetch-Control: off
+  X-Download-Options: noopen
+  X-Robots-Tag: index, follow, max-image-preview:large
 
 # Les documents ne doivent jamais être mis en cache : un prix corrigé au
 # comptoir doit être visible au rechargement suivant.
 /*.html
   Cache-Control: public, max-age=0, must-revalidate
 
-# Les assets portent un nom stable : cache long, mais revalidation possible.
-/assets/*
-  Cache-Control: public, max-age=604800
+/
+  Cache-Control: public, max-age=0, must-revalidate
+
+# Les assets portent un nom stable : cache long, revalidation possible.
+# Un fichier remplacé garde son nom, donc max-age reste court sur le JS et
+# le CSS qui changent à chaque livraison.
+/assets/*.js
+  Cache-Control: public, max-age=300, must-revalidate
+
+/assets/*.css
+  Cache-Control: public, max-age=300, must-revalidate
+
+# Les polices et les images ne changent jamais sous le même nom.
+/assets/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/img/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Les documents d'information ne sont pas des pages du site.
+/README.md
+  X-Robots-Tag: noindex
+
+/FILL.md
+  X-Robots-Tag: noindex
+
+/DEPLOIEMENT.md
+  X-Robots-Tag: noindex
+
+/SECURITE.md
+  X-Robots-Tag: noindex
+
+/GITHUB.md
+  X-Robots-Tag: noindex
+
+/SKILLS.md
+  X-Robots-Tag: noindex

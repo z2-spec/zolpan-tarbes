@@ -1,24 +1,93 @@
-# Zolpan Tarbes — configuration Apache
+# Zolpan Tarbes — configuration Apache (hébergement classique).
+#
+# Ce fichier n'est PAS lu par GitHub Pages, qui ignore .htaccess. Il sert le
+# jour où le site tourne sur un mutualisé Apache (OVH, Ionos, o2switch) ou un
+# serveur dédié. Il doit rester aligné sur _headers : même CSP, même HSTS,
+# même Permissions-Policy. outils/verifier-securite.ps1 contrôle la parité.
+#
+# Ordre de lecture : redirection HTTPS, en-têtes, compression, cache, erreurs.
 
+# ------------------------------------------------------------------ HTTPS ---
 <IfModule mod_rewrite.c>
   RewriteEngine On
+
+  # Tout en HTTPS, une seule redirection.
   RewriteCond %{HTTPS} off
   RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # www et racine servent le même site : on choisit la racine, sans www.
+  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  RewriteRule ^(.*)$ https://%1%{REQUEST_URI} [L,R=301]
 </IfModule>
 
 DirectoryIndex index.html
 
+# ---------------------------------------------------------------- en-têtes ---
+<IfModule mod_headers.c>
+  # La CSP est écrite sur une seule ligne : un retour à la ligne couperait la
+  # politique en deux et Apache enverrait une directive incomprise.
+  Header always set Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-qOhFsq0QMV2REqNwk5hGH5bZE9SkX6gt6yeyKdYPv+U='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https://data.geopf.fr; connect-src 'self'; media-src 'self'; worker-src 'none'; frame-src 'none'; frame-ancestors 'none'; form-action 'self'; manifest-src 'self'; upgrade-insecure-requests"
+
+  # Deux ans, sous-domaines inclus, prêt pour la liste de préchargement des
+  # navigateurs. À ne poser qu'une fois le HTTPS définitivement stable.
+  Header always set Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "accelerometer=(), ambient-light-sensor=(), autoplay=(), battery=(), bluetooth=(), camera=(), display-capture=(), encrypted-media=(), geolocation=(), gyroscope=(), hid=(), idle-detection=(), interest-cohort=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), publickey-credentials-get=(), screen-wake-lock=(), serial=(), speaker-selection=(), sync-xhr=(), usb=(), web-share=(), xr-spatial-tracking=()"
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+  Header always set Cross-Origin-Resource-Policy "same-origin"
+  Header always set X-Permitted-Cross-Domain-Policies "none"
+  Header always set X-DNS-Prefetch-Control "off"
+  Header always set X-Download-Options "noopen"
+
+  # Le nom du serveur n'a aucune raison d'être annoncé.
+  Header always unset X-Powered-By
+  Header unset Server
+
+  # Les documents ne sont jamais mis en cache : un prix corrigé au comptoir
+  # doit être visible au rechargement suivant.
+  <FilesMatch "\.(html|htm)$">
+    Header always set Cache-Control "public, max-age=0, must-revalidate"
+  </FilesMatch>
+
+  # Le JS et le CSS changent à chaque livraison sous le même nom : cache court.
+  <FilesMatch "\.(js|css)$">
+    Header always set Cache-Control "public, max-age=300, must-revalidate"
+  </FilesMatch>
+
+  # Polices et images ne changent jamais sous le même nom.
+  <FilesMatch "\.(woff2|woff|ttf|svg|jpg|jpeg|png|webp|avif|ico)$">
+    Header always set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+
+  # Les notes de travail ne sont pas des pages du site.
+  <FilesMatch "^(README|FILL|DEPLOIEMENT|GITHUB|SKILLS|SECURITE)\.md$">
+    Header always set X-Robots-Tag "noindex"
+  </FilesMatch>
+</IfModule>
+
+# -------------------------------------------------------------- compression ---
 <IfModule mod_deflate.c>
   AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml
   AddOutputFilterByType DEFLATE application/javascript application/json
+  AddOutputFilterByType DEFLATE application/manifest+json
   AddOutputFilterByType DEFLATE image/svg+xml
 </IfModule>
 
+<IfModule mod_brotli.c>
+  AddOutputFilterByType BROTLI_COMPRESS text/html text/css text/plain text/xml
+  AddOutputFilterByType BROTLI_COMPRESS application/javascript application/json
+  AddOutputFilterByType BROTLI_COMPRESS image/svg+xml
+</IfModule>
+
+# ------------------------------------------------------------------ cache ---
 <IfModule mod_expires.c>
   ExpiresActive On
   ExpiresByType text/html                 "access plus 0 seconds"
-  ExpiresByType text/css                  "access plus 1 year"
-  ExpiresByType application/javascript    "access plus 1 year"
+  ExpiresByType text/css                  "access plus 5 minutes"
+  ExpiresByType application/javascript    "access plus 5 minutes"
   ExpiresByType image/svg+xml             "access plus 1 year"
   ExpiresByType image/jpeg                "access plus 1 year"
   ExpiresByType image/png                 "access plus 1 year"
@@ -26,12 +95,29 @@ DirectoryIndex index.html
   ExpiresByType font/woff2                "access plus 1 year"
 </IfModule>
 
-<IfModule mod_headers.c>
-  Header always set X-Content-Type-Options "nosniff"
-  Header always set Referrer-Policy "strict-origin-when-cross-origin"
-  Header always set X-Frame-Options "SAMEORIGIN"
-  Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
-  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+# ------------------------------------------------------- fichiers sensibles ---
+# Sur un serveur Apache, ces chemins existent réellement dans l'arborescence.
+# On les ferme avant tout accès HTTP.
+<FilesMatch "^(\.[a-zA-Z0-9_\-]+|wrangler\.toml|_headers|_routes\.json|.*\.(md|ps1|py|zip|log|bak|old|swp|ini|yml|yaml))$">
+  Require all denied
+</FilesMatch>
+
+<IfModule mod_autoindex.c>
+  Options -Indexes
 </IfModule>
 
-ErrorDocument 404 /index.html
+# Aucun exécutable ne doit être servi depuis le dépôt.
+<IfModule mod_mime.c>
+  RemoveHandler .php .phtml .php3 .php4 .php5 .phar .cgi .pl .py .sh
+  RemoveType .php .phtml .php3 .php4 .php5 .phar
+</IfModule>
+
+# ----------------------------------------------------------------- erreurs ---
+ErrorDocument 404 /404.html
+
+# ------------------------------------------------------------ garde-fous PHP ---
+# Le site n'exécute aucun PHP. Si un hébergement mutualisé en active malgré
+# tout, ces réglages limitent la casse en cas de dépôt oublié.
+<IfModule mod_php.c>
+  php_flag engine off
+</IfModule>

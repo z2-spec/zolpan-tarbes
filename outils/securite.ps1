@@ -22,7 +22,7 @@ $utf8 = New-Object System.Text.UTF8Encoding($false)
 
 # Empreinte du seul script inline du site :
 #   <script>document.documentElement.classList.add("js")</script>
-# Identique sur les 14 pages. Toute modification de cette ligne casse la CSP.
+# Identique sur les 15 pages. Toute modification de cette ligne casse la CSP.
 $HASH = "'sha256-qOhFsq0QMV2REqNwk5hGH5bZE9SkX6gt6yeyKdYPv+U='"
 
 $connect = "'self'"
@@ -31,6 +31,15 @@ if ($Endpoint.Trim()) {
     $connect = "'self' " + $uri.Scheme + "://" + $uri.Host
 }
 
+# La politique ci-dessous est celle de _headers, moins frame-ancestors.
+#
+# frame-ancestors n'a aucun effet dans un <meta> : Chrome le signale en erreur
+# dans la console a chaque chargement de page. Le retirer d'ici ne retire rien
+# a la protection - il n'y en avait pas - et garde la console propre. La regle
+# existe bien, dans _headers et dans .htaccess, la ou elle est lue.
+#
+# outils/verifier-securite.ps1 compare les deux listes en retirant frame-ancestors
+# de _headers avant la comparaison : la parite reste verifiee.
 $CSP = @(
     "default-src 'self'"
     "base-uri 'self'"
@@ -40,9 +49,12 @@ $CSP = @(
     "font-src 'self' data:"
     "img-src 'self' data: https://data.geopf.fr"
     "connect-src " + $connect
+    "media-src 'self'"
+    "worker-src 'none'"
     "frame-src 'none'"
     "form-action 'self'"
     "manifest-src 'self'"
+    "upgrade-insecure-requests"
 ) -join "; "
 
 $cspTag = '<meta http-equiv="Content-Security-Policy" content="' + $CSP + '">'

@@ -1,20 +1,22 @@
 # Sécurité du site Zolpan Tarbes
 
-Ce document décrit ce qui protège le site, ce qui ne le protège pas, et la
-marche à suivre pour ajouter une vraie protection anti-DDoS le jour où le
-domaine propre est acheté.
+Inventaire de ce qui protège le site, de ce qui ne le protège pas, et des
+gestes à faire pour vérifier que rien n'a bougé.
+
+Le mode d'emploi anti-DDoS pas à pas est dans **`SECURITE-CLOUDFLARE.md`**.
+Ce document-ci décrit l'état du code.
 
 ---
 
 ## 1. Ce qu'est ce site
 
-Un site **statique** : 14 pages HTML, du CSS, du JavaScript, des images. Aucun
-serveur applicatif, aucune base de données, aucun compte utilisateur, aucun
-cookie, aucune session.
+Un site **statique** : 15 pages HTML, du CSS, du JavaScript, des images, une
+police. Aucun serveur applicatif, aucune base de données, aucun compte, aucun
+cookie, aucune session, aucun paiement traité sur place.
 
-Conséquence directe : **il n'y a rien à pirater au sens classique.** Pas de
-requête SQL à injecter, pas de session à voler, pas de fichier à téléverser,
-pas de panneau d'administration. Les seules surfaces réelles sont :
+Conséquence directe : **il n'y a presque rien à pirater au sens classique.**
+Pas de requête SQL à injecter, pas de session à voler, pas de fichier à
+téléverser, pas de panneau d'administration. Les seules surfaces réelles :
 
 | Surface | Où | Risque réel |
 |---|---|---|
@@ -26,257 +28,296 @@ pas de panneau d'administration. Les seules surfaces réelles sont :
 
 ---
 
-## 2. Ce qui est déjà en place
+## 2. Ce qui est en place
 
 ### 2.1 Content-Security-Policy stricte
 
-Posée en `<meta http-equiv>` sur les 14 pages par `outils/securite.ps1`.
+Posée en `<meta http-equiv>` sur les 15 pages par `outils/securite.ps1`, et en
+vrai en-tête HTTP dans `_headers` pour Cloudflare Pages / Netlify.
 
 ```
 default-src 'self'
-script-src  'self' 'sha256-qOhFsq0QMV2REqNwk5hGH5bZE9SkX6gt6yeyKdYPv+U='
-style-src   'self' 'unsafe-inline'
-font-src    'self' data:
-img-src     'self' data: https://data.geopf.fr
+base-uri 'self'
+object-src 'none'
+script-src 'self' 'sha256-qOhFsq0QMV2REqNwk5hGH5bZE9SkX6gt6yeyKdYPv+U='
+style-src 'self' 'unsafe-inline'
+font-src 'self' data:
+img-src 'self' data: https://data.geopf.fr
 connect-src 'self'
-frame-src   'none'
+media-src 'self'
+worker-src 'none'
+frame-src 'none'
+frame-ancestors 'none'
 form-action 'self'
-object-src  'none'
-base-uri    'self'
+manifest-src 'self'
+upgrade-insecure-requests
 ```
 
 Ce que ça bloque concrètement :
 
 - **Aucun script tiers ne peut s'exécuter.** Pas de `<script src="https://…">`
-  ajouté par un injection, pas de balise injectée qui appelle un domaine
-  inconnu. Le seul script inline autorisé est identifié par son empreinte
-  SHA-256.
-- **Aucune donnée ne peut sortir.** `connect-src 'self'` interdit `fetch`,
-  `XMLHttpRequest` et `sendBeacon` vers un autre domaine. Une XSS qui
-  chercherait à exfiltrer le contenu du formulaire vers un serveur attaquant
-  est bloquée avant la requête.
-- **Aucune iframe.** `frame-src 'none'` et `object-src 'none'` : pas de
-  clickjacking par cadre, pas de plugin.
-- **Les formulaires ne peuvent poster qu'ici.** `form-action 'self'` empêche de
-  détourner un formulaire vers un domaine externe.
-- **Pas de `<base>` détournée.** `base-uri 'self'`.
+  ajouté, pas de script injecté par une faille : le navigateur refuse.
+- **Aucun formulaire ne poste ailleurs** (`form-action 'self'`).
+- **Aucune iframe** (`frame-src 'none'`, `frame-ancestors 'none'`) : le site ne
+  peut pas être encadré dans une page tierce, donc pas de clickjacking.
+- **Aucun plugin, aucun objet** (`object-src 'none'`).
+- **Aucune balise `<base>` détournée** (`base-uri 'self'`).
+- **Aucun worker** (`worker-src 'none'`).
+- **Une seule origine externe** : `data.geopf.fr`, pour les tuiles de la carte.
+  Toute autre requête sortante est refusée.
 
-**Le piège à connaître :** l'empreinte SHA-256 correspond à la ligne exacte
-`<script>document.documentElement.classList.add("js")</script>`. Si cette ligne
-change d'un seul caractère, la CSP bloque le script et le site perd son état
-« js » — les animations d'apparition ne se déclenchent plus. Après toute
-modification de cette ligne, relancer `outils/securite.ps1` ne suffit pas : il
-faut recalculer l'empreinte (voir § 7).
+`frame-ancestors` et `upgrade-insecure-requests` sont ignorés dans un `<meta>`
+mais présents pour que la comparaison avec `_headers` reste directive pour
+directive — c'est ce que contrôle `outils/verifier-securite.ps1`.
 
 ### 2.2 Referrer-Policy
 
-`strict-origin-when-cross-origin` : quand un visiteur clique vers zolpan.fr ou
-Tollens, seul le domaine est transmis, jamais l'URL complète. Aucun paramètre,
-aucune recherche, aucun chemin de panier ne fuit vers un tiers.
+`strict-origin-when-cross-origin`, en `<meta>` et en en-tête. Un lien sortant
+vers zolpan.fr ou la CNIL transmet l'origine, jamais le chemin complet.
 
 ### 2.3 Aucune dépendance tierce exécutable
 
-La police Inter est hébergée dans `assets/fonts/` (deux fichiers variables de
-130 Ko au total). Il n'y a plus une seule requête vers `fonts.googleapis.com`
-ou `fonts.gstatic.com` : le seul domaine externe contacté par le site est
-`data.geopf.fr`, pour les tuiles de la carte. Rien d'autre ne peut charger du
-code, du style ou une police dans la page.
+| Avant | Maintenant |
+|---|---|
+| Google Fonts (2 requêtes sortantes) | police Inter auto-hébergée, 130 Ko |
+| Aucun autre tiers | toujours aucun |
 
-### 2.3 En-têtes réels, prêts pour la migration
+Le site ne contacte qu'un seul hôte externe, pour la carte : `data.geopf.fr`
+(IGN Géoplateforme, sans clé, sans cookie, sans traceur).
 
-Le fichier `_headers` contient la version complète : HSTS, `frame-ancestors
-'none'`, `X-Content-Type-Options: nosniff`, `Permissions-Policy`,
-`Cross-Origin-Opener-Policy`, `Cross-Origin-Resource-Policy`. GitHub Pages ne
-lit pas ce fichier — il prend effet automatiquement sur Cloudflare Pages ou
-Netlify.
+### 2.4 En-têtes réels — `_headers`
 
-### 2.4 Formulaires durcis
+GitHub Pages ignore ce fichier. Cloudflare Pages et Netlify l'appliquent tel
+quel. Il porte ce qu'un `<meta>` ne peut pas porter :
 
-Les deux formulaires (`panier.html`, `devis.html`) portent :
+| En-tête | Valeur |
+|---|---|
+| `Strict-Transport-Security` | `max-age=63072000; includeSubDomains; preload` |
+| `X-Frame-Options` | `DENY` |
+| `Cross-Origin-Opener-Policy` | `same-origin` |
+| `Cross-Origin-Resource-Policy` | `same-origin` |
+| `X-Permitted-Cross-Domain-Policies` | `none` |
+| `X-DNS-Prefetch-Control` | `off` |
+| `X-Download-Options` | `noopen` |
+| `Permissions-Policy` | 25 API navigateur coupées |
+| `X-Robots-Tag` | `noindex` sur les notes de travail |
 
-- **Un pot de miel** — champ `_hp`, hors écran, hors ordre de tabulation,
-  invisible pour un humain, rempli par les robots. Rempli ⇒ la demande est
-  jetée sans explication.
-- **Un piège temporel** — une soumission en moins de 2,5 s après le chargement
-  est refusée : aucun humain ne saisit un nom, un téléphone et une case
-  d'accord aussi vite.
-- **Des plafonds de longueur** — nom 80, téléphone 15 chiffres, e-mail 120,
-  message 600 (panier) / 2 000 (devis). Un champ surdimensionné est refusé, pas
-  tronqué.
-- **Un verrou de soumission** — deux clics rapides ne produisent pas deux
-  demandes.
-- **Un échappement systématique** — tout ce qui vient du formulaire traverse
-  `esc()` avant d'entrer dans un `innerHTML`. Le nom saisi n'est jamais du HTML.
+Plus les règles de cache : documents jamais mis en cache, assets 5 minutes,
+polices et images un an en `immutable`.
 
-### 2.5 Panier non autoritaire
+### 2.5 Le portier — `functions/_middleware.js`
 
-Le panier vit dans `localStorage` (`zolpan-panier-v1`). Un visiteur peut le
-modifier : il peut s'offrir des prix bas.
+Cloudflare Pages Function. Elle s'exécute devant chaque requête et refuse,
+avant qu'un fichier ne soit lu :
 
-Ce n'est pas une faille, c'est le modèle. **Aucun prix n'est débité par le
-site.** La demande de retrait est relue au comptoir, les prix sont ceux du
-catalogue, et la remise professionnelle est appliquée sur place. Le total
-affiché est indicatif — c'est écrit sur la page panier et dans le récapitulatif.
-Le contrôle réel, c'est l'humain derrière le comptoir.
+| Refus | Statut |
+|---|---|
+| Méthode autre que `GET`/`HEAD`/`OPTIONS` | 405 |
+| Corps de requête > 32 Ko | 413 |
+| Chemin de balayage (`wp-admin`, `.env`, `.git`, `phpmyadmin`, `backup`, `cgi-bin`, `server-status`, `actuator`…) | 404 |
+| Extension serveur (`.php`, `.asp`, `.jsp`, `.sql`, `.bak`, `.ps1`…) | 404 |
+| `..` ou octet nul dans le chemin | 404 |
+| Encodage d'URL invalide | 404 |
+| Agent d'attaque (`sqlmap`, `nikto`, `nmap`, `masscan`, `gobuster`, `nuclei`, `curl`, `python-requests`…) | 403 |
+| `User-Agent` vide | 403 |
+| Plus de 150 requêtes en 60 s par IP | 429 |
 
-### 2.6 Liens sortants
+Elle repose aussi les en-têtes de sécurité sur chaque réponse, et ne laisse
+jamais remonter une trace d'exécution au visiteur.
 
-356 liens `target="_blank"`, 356 portent `rel="noopener"`. Aucun `javascript:`,
-aucun gestionnaire `onclick=` inline, aucun `eval`, aucun `document.write`.
+**Sa limite, écrite dans le fichier :** le compteur de débit vit dans la
+mémoire de l'instance. Cloudflare en démarre plusieurs par centre de données
+et les recycle. Ce frein arrête une rafale naïve, pas une attaque distribuée.
+La vraie limitation se règle dans le tableau de bord (voir
+`SECURITE-CLOUDFLARE.md` § 5.4).
 
-### 2.7 `security.txt`
+### 2.6 `.htaccess` — Apache
 
-Publié à `/.well-known/security.txt` : canal de signalement, date d'expiration,
-langue. Norme RFC 9116.
+Pour le jour où le site tourne sur un mutualisé Apache. Même CSP, même HSTS
+(`preload`), même `Permissions-Policy`, `X-Frame-Options: DENY`, compression
+deflate et brotli, cache, `Options -Indexes`, refus de tous les fichiers
+sensibles (`.htaccess`, `_headers`, `wrangler.toml`, `*.md`, `*.ps1`, `*.zip`),
+moteur PHP coupé.
+
+### 2.7 Formulaires durcis
+
+`devis.html` et `panier.html` n'ont **aucun `action`** : rien ne part vers un
+serveur. La demande est construite en local puis proposée au visiteur
+(impression, copie, e-mail).
+
+S'y ajoutent quatre barrières :
+
+- champ piège invisible `_hp` — un humain ne le remplit jamais ;
+- verrou temporel de 2,5 secondes — un robot soumet en millisecondes ;
+- plafond de longueur sur chaque champ ;
+- verrou de soumission après le premier envoi.
+
+### 2.8 Panier non autoritaire
+
+Le panier vit dans `localStorage` (`zolpan-panier-v1`). Aucune donnée ne
+quitte le navigateur. Un visiteur qui falsifie les prix dans son propre
+navigateur falsifie un affichage : la commande réelle est vérifiée au comptoir,
+sur le tarif du jour. La demande de retrait n'est pas un contrat.
+
+### 2.9 Liens sortants
+
+356 liens `target="_blank"`, tous avec `rel="noopener"` ou `rel="noreferrer"`.
+Aucune page tierce ne peut manipuler l'onglet d'origine.
+
+### 2.10 `security.txt`
+
+`.well-known/security.txt` (RFC 9116) : où signaler une vulnérabilité, avec
+une date d'expiration.
+
+### 2.11 Le garde-fou — `outils/verifier-securite.ps1`
+
+Contrôle à chaque poussée, sans dépendance, sur PowerShell 5.1 et 7 :
+
+- les 7 fichiers de sécurité sont présents ;
+- la CSP des 15 pages est identique à celle de `_headers`, directive pour
+  directive ;
+- la CSP ne contient ni `'unsafe-eval'`, ni `http://`, ni `https://fonts.` ;
+- chaque script en ligne a son empreinte `sha256-` dans la CSP ;
+- aucun gestionnaire `on*=` en ligne, aucun `href="javascript:"`, aucune iframe ;
+- chaque `target="_blank"` porte `noopener` ou `noreferrer` ;
+- aucune ressource chargée depuis un hôte non déclaré (les `rel="canonical"`
+  sont exemptés : c'est une adresse, pas un téléchargement) ;
+- aucun formulaire qui poste ailleurs ;
+- aucun `eval()`, `new Function()`, `document.write()` dans le JS livré ;
+- `security.txt` porte un `Contact:`.
+
+Sortie : code 0 si tout est conforme, code 1 avec la liste des écarts.
+Lancé aussi par GitHub Actions (`.github/workflows/securite.yml`) à chaque
+poussée et chaque proposition de modification.
+
+### 2.12 Page 404 dédiée
+
+`404.html` — vraie page, pas de redirection silencieuse vers l'accueil. Un
+robot qui balaie des chemins inexistants reçoit un 404 propre et indexable en
+`noindex`.
 
 ---
 
-## 3. Le DDoS — la vérité, sans emballage
+## 3. Le DDoS — la vérité
 
-### 3.1 Aujourd'hui : GitHub absorbe
+### 3.1 Aujourd'hui : GitHub absorbe ce qu'il peut
 
-GitHub Pages est servi par un CDN mondial avec mitigation DDoS au niveau du
-réseau. Une attaque volumétrique contre `z2-spec.github.io` est absorbée par
-GitHub, pas par vous. Vous ne pouvez rien faire de plus, et vous n'avez rien à
-faire.
+GitHub Pages ne propose **aucun** réglage anti-DDoS, aucun WAF, aucune
+limitation de débit. Le compte est gratuit, sans engagement de disponibilité.
 
-Les limites réelles sont des limites d'usage, pas de sécurité :
+Si quelqu'un envoie 50 000 requêtes par seconde sur
+`z2-spec.github.io/zolpan-tarbes/`, GitHub renvoie des erreurs et il n'y a rien
+à régler côté site.
 
-- 100 Go de bande passante par mois (large : le site complet pèse ~1 Mo)
-- 10 builds par heure
-- 1 Go de dépôt
+C'est acceptable pour un site vitrine. Ce n'est pas acceptable si le site doit
+rester debout coûte que coûte — d'où `SECURITE-CLOUDFLARE.md`.
 
-En cas d'abus, GitHub limite ou suspend le site. C'est le seul scénario
-gênant : un attaquant qui ne cherche pas à saturer mais à faire suspendre.
-Impossible à contrer depuis le site lui-même.
+### 3.2 Ce qu'un DDoS ne peut pas casser ici
 
-### 3.2 Demain : votre propre bouclier
+Même sous attaque, ces choses restent vraies :
 
-**On ne peut pas mettre Cloudflare devant `*.github.io`** — vous ne possédez
-pas le domaine `github.io`, donc vous ne contrôlez pas son DNS. La protection
-propre devient possible **le jour où `zolpan-tarbes.fr` existe** :
+- aucune donnée client n'est exposée — il n'y en a pas ;
+- aucun mot de passe n'est stocké — il n'y en a pas ;
+- aucune commande n'est perdue — elles vivent dans le navigateur du client ;
+- le dépôt GitHub reste intact — l'attaque ne touche que le service de
+  publication ;
+- le magasin physique continue de répondre au téléphone.
 
-1. Acheter le domaine (OVH, Gandi, Cloudflare Registrar — ~10 €/an).
-2. Créer un compte Cloudflare gratuit, ajouter le domaine, récupérer les deux
-   serveurs de noms et les déclarer chez le registrar.
-3. Dans Cloudflare → DNS, créer les enregistrements **en mode proxifié**
-   (nuage orange) :
-
-   | Type | Nom | Valeur |
-   |---|---|---|
-   | A | `@` | `185.199.108.153` |
-   | A | `@` | `185.199.109.153` |
-   | A | `@` | `185.199.110.153` |
-   | A | `@` | `185.199.111.153` |
-   | CNAME | `www` | `z2-spec.github.io` |
-
-4. SSL/TLS → mode **Full (strict)**. GitHub émet un certificat Let's Encrypt
-   pour le domaine une fois le DNS en place ; attendre qu'il soit actif avant
-   de passer en Full strict, sinon erreur 526.
-5. **Security → WAF** : activer les règles gérées Cloudflare (incluses dans le
-   plan gratuit).
-6. **Security → Bots** : activer *Bot Fight Mode*.
-7. **Security → WAF → Rate limiting rules** — une règle suffit, le plan gratuit
-   en autorise une :
-
-   | Champ | Valeur |
-   |---|---|
-   | Expression | `(http.request.uri.path contains "/")` |
-   | Caractéristique | IP du visiteur |
-   | Seuil | 100 requêtes |
-   | Période | 10 secondes |
-   | Action | Block, 10 minutes |
-
-   100 requêtes en 10 s laissent passer un visiteur normal (une page charge
-   ~30 fichiers) et coupent un script qui martèle.
-8. **Caching → Cache Rules** : mettre en cache `/assets/*` avec un TTL long.
-   Moins de requêtes atteignent GitHub, donc moins de bande passante consommée.
-
-Résultat : le trafic passe par le réseau Cloudflare (300+ villes), l'attaque est
-filtrée avant d'atteindre GitHub, et votre quota de 100 Go ne bouge plus.
-
-### 3.3 Ce qu'un DDoS ne peut pas casser ici
-
-Le site est statique et sans état. Même sous forte charge, il n'y a pas de
-session à saturer, pas de connexion à épuiser, pas de panier serveur à corrompre.
-Le pire cas est une indisponibilité temporaire, jamais une fuite de données.
+Un DDoS sur ce site coûte de la visibilité, pas des données.
 
 ---
 
 ## 4. Ce qui reste ouvert, et pourquoi
 
-| Sujet | État | Raison |
+| Sujet | État | Ce qu'il faudrait |
 |---|---|---|
-| `frame-ancestors` | absent sur GitHub Pages | un `<meta>` ne peut pas le porter ; présent dans `_headers` |
-| HSTS | absent sur GitHub Pages | idem ; GitHub sert déjà tout en HTTPS forcé |
-| `X-Content-Type-Options` | absent sur GitHub Pages | en-tête uniquement ; présent dans `_headers` |
-| Paiement en ligne | inactif | pas de passerelle branchée ; l'option est grisée avec la raison écrite |
-| Formulaires | aucun envoi | `data-endpoint=""` : rien ne part, la page prépare un e-mail et un numéro à copier |
-| Images produit | rendus générés | à remplacer par de vraies photos |
+| Paiement par carte | `PASSERELLE.url` vide dans `assets/paiement.js` ; le mode « carte » est grisé avec sa raison écrite | Un compte prestataire (Stripe, Mollie, PayPlug) et son lien de paiement |
+| Vrai anti-DDoS | Non actif sur GitHub Pages | Cloudflare Pages + domaine propre |
+| En-têtes HTTP réels | `<meta>` seulement sur GitHub Pages | Cloudflare Pages (lit `_headers`) |
+| Domaine propre | Non acheté | ~12 €/an + DNS |
+| Prérendu des 50 fiches produit | Pages rendues en JS | Génération statique — étape SEO, pas sécurité |
+| 2FA sur le compte GitHub | À vérifier côté compte | Settings → Password and authentication |
 
 ---
 
-## 5. Ce qu'il faut faire si le formulaire reçoit un vrai endpoint
+## 5. Si le formulaire reçoit un vrai endpoint
 
-Dès que `data-endpoint` est renseigné dans `panier.html` ou `devis.html` :
+Le jour où `data-endpoint` est renseigné dans `panier.html` ou `devis.html` :
 
-1. Relancer la CSP avec l'origine du service :
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File outils\securite.ps1 -Endpoint https://formspree.io
+```
 
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File outils\securite.ps1 -Endpoint https://formspree.io
-   ```
+Le script ajoute l'origine à `connect-src` et réécrit les 15 pages. Puis :
 
-2. Vérifier que le service applique sa propre limite de débit.
-3. Ne jamais mettre la clé d'API du service dans le HTML : elle serait publique.
-   Ces services fonctionnent par URL d'endpoint, pas par clé secrète — c'est
-   pour ça qu'ils sont acceptables ici, et c'est aussi pourquoi le pot de miel
-   compte.
+1. relancer `outils\verifier-securite.ps1` — il doit rester à zéro écart ;
+2. ajouter l'origine dans `_headers` et dans `functions/_middleware.js`
+   (constante CSP) ;
+3. vérifier en console qu'aucune requête n'est bloquée.
+
+Sans cette étape, l'envoi sera bloqué par la CSP — c'est voulu.
 
 ---
 
 ## 6. Vérifier que tout tient
 
 ```powershell
-# 1. La CSP est bien sur les 14 pages
-Select-String -Path *.html -Pattern 'Content-Security-Policy' | Measure-Object
+# Le garde-fou complet
+powershell -NoProfile -ExecutionPolicy Bypass -File outils\verifier-securite.ps1
 
-# 2. Aucune violation dans la console
-#    Ouvrir chaque page, onglet Console : zéro message "Refused to load"
+# La CSP est sur les 15 pages
+(Select-String -Path *.html -Pattern 'http-equiv="Content-Security-Policy"').Count
 
-# 3. Le site répond
-Invoke-WebRequest https://z2-spec.github.io/zolpan-tarbes/ -UseBasicParsing
+# Le site répond
+Invoke-WebRequest "https://z2-spec.github.io/zolpan-tarbes/" -UseBasicParsing | Select-Object StatusCode
 
-# 4. security.txt est servi
-Invoke-WebRequest https://z2-spec.github.io/zolpan-tarbes/.well-known/security.txt -UseBasicParsing
+# security.txt est servi
+Invoke-WebRequest "https://z2-spec.github.io/zolpan-tarbes/.well-known/security.txt" -UseBasicParsing | Select-Object StatusCode
 ```
+
+Et dans le navigateur, sur chaque page : onglet **Console**, zéro message
+`Refused to load`, `Refused to execute`, ou `violates the following Content
+Security Policy directive`.
 
 ---
 
-## 7. Recalculer l'empreinte du script inline
+## 7. Recalculer l'empreinte du script en ligne
 
-Si la ligne `<script>document.documentElement.classList.add("js")</script>`
-change, l'empreinte change. Pour la recalculer :
+Le seul script en ligne du site est, sur les 15 pages :
 
-```powershell
-$txt = 'document.documentElement.classList.add("js")'
-$bytes = [Text.Encoding]::UTF8.GetBytes($txt)
-$sha = [Security.Cryptography.SHA256]::Create()
-"sha256-" + [Convert]::ToBase64String($sha.ComputeHash($bytes))
+```html
+<script>document.documentElement.classList.add("js")</script>
 ```
 
-Reporter le résultat dans `$HASH` de `outils/securite.ps1`, puis relancer le
-script. Mettre aussi à jour `_headers`.
+Son empreinte est `sha256-qOhFsq0QMV2REqNwk5hGH5bZE9SkX6gt6yeyKdYPv+U=`. Toute
+modification de cette ligne casse la CSP et fait échouer le garde-fou.
+
+Pour la recalculer :
+
+```powershell
+$script = 'document.documentElement.classList.add("js")'
+$sha = [System.Security.Cryptography.SHA256]::Create()
+$hash = $sha.ComputeHash([System.Text.Encoding]::UTF8.GetBytes($script))
+"sha256-" + [Convert]::ToBase64String($hash)
+```
+
+Le résultat va dans `$HASH` de `outils/securite.ps1`, dans `_headers`, dans
+`functions/_middleware.js` et dans `.htaccess`. Puis relancer
+`outils\securite.ps1`.
 
 ---
 
 ## 8. Le dépôt GitHub
 
-Le point faible réel n'est pas le site, c'est le compte qui le publie. Une fois
-pour toutes :
+Le vrai risque n'est pas le site, c'est le compte. Un dépôt compromis peut
+servir du contenu malveillant à tous les visiteurs et contourner toutes les
+protections ci-dessus.
 
-- mot de passe unique et long sur le compte GitHub
-- **2FA activée** (obligatoire pour tout compte qui publie)
-- Git Credential Manager stocke le jeton dans le gestionnaire d'identifiants
-  Windows — ne jamais coller un jeton dans un fichier du dépôt
-- aucune clé, aucun `.env`, aucun secret dans l'arborescence : le site est
-  public par construction, tout ce qui est dedans est lisible
+À faire une fois, côté GitHub :
+
+- mot de passe unique, dans un gestionnaire ;
+- **2FA obligatoire** — Settings → Password and authentication ;
+- clé de sécurité physique ou application TOTP, pas de SMS ;
+- aucune clé SSH sans phrase de passe ;
+- vérifier **Applications autorisées** et révoquer ce qui n'est plus utilisé ;
+- vérifier **Sessions** et fermer ce qui n'est pas reconnu.
