@@ -132,7 +132,7 @@
     <nav class="nav" aria-label="Navigation principale">
       <a href="index.html#magasin">Magasin</a>
       <a href="services.html">Services</a>
-      <a href="gammes.html" aria-current="page">Produits</a>
+      <a href="catalogue.html">Produits</a>
       <a href="colorimetrie.html">Couleurs</a>
       <a href="groupe.html">Réseau</a>
       <a href="plans-3d.html">Plans 3D</a>
@@ -151,29 +151,29 @@
   <!-- ===================== MÉGA-BARRE ===================== -->
   <div class="megabar" data-megabar>
     <div class="wrap megabar-inner">
-      <details class="mega">
+            <details class="mega">
         <summary>Produits<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
         <div class="mega-panel">
           <div class="mega-col">
-            <span class="mega-kicker">Catalogue produits</span>
-            <a href="#catalogue">Peintures</a>
-            <a href="#catalogue">Revêtements mur et sol</a>
-            <a href="#catalogue">Préparation et outillage</a>
-            <a href="#catalogue">Toute l'arborescence</a>
+            <span class="mega-kicker">Acheter en ligne</span>
+            <a href="catalogue.html">Tout le catalogue</a>
+            <a href="catalogue.html?famille=interieur">Peintures intérieures</a>
+            <a href="catalogue.html?famille=sols">Sols et étanchéité</a>
+            <a href="catalogue.html?famille=preparation">Préparation et outillage</a>
           </div>
           <div class="mega-col">
-            <span class="mega-kicker">Par gamme</span>
-            <a href="#gammes">Les douze familles</a>
-            <a href="#gammes">Peintures intérieures</a>
-            <a href="#gammes">Façade et ITE</a>
-            <a href="#gammes">Bois, métal, sols, toitures</a>
+            <span class="mega-kicker">Par famille</span>
+            <a href="catalogue.html?famille=facade">Façade et ITE</a>
+            <a href="catalogue.html?famille=bois-metal">Bois, métal, industrie</a>
+            <a href="catalogue.html?famille=revetements">Revêtements murs et sols</a>
+            <a href="panier.html">Mon panier</a>
           </div>
           <div class="mega-col">
-            <span class="mega-kicker">Par métier</span>
-            <a href="#metiers">Neuf métiers</a>
-            <a href="#metiers">Chantiers de référence</a>
-            <a href="#innovations">Innovations produits</a>
-            <a href="#conseils">Tous nos conseils</a>
+            <span class="mega-kicker">Comprendre</span>
+            <a href="gammes.html#gammes">Les douze gammes</a>
+            <a href="gammes.html#metiers">Par métier</a>
+            <a href="gammes.html#conseils">Tous nos conseils</a>
+            <a href="gammes.html#innovations">Innovations produits</a>
           </div>
         </div>
       </details>
@@ -266,7 +266,7 @@
     <div class="wrap">
       <a href="index.html#magasin">Magasin</a>
       <a href="services.html">Services</a>
-      <a href="gammes.html" aria-current="page">Produits</a>
+      <a href="catalogue.html">Produits</a>
       <a href="colorimetrie.html">Couleurs</a>
       <a href="groupe.html">Réseau</a>
       <a href="plans-3d.html">Plans 3D</a>
@@ -305,9 +305,9 @@
         <span class="eyebrow">01 — Catalogue produits</span>
         <h2>Trois entrées, tout le catalogue</h2>
         <p class="lede">
-          C'est l'arborescence du catalogue Zolpan, telle qu'elle se parcourt
-          sur le site du réseau. Le magasin de Tarbes tient ces familles en
-          stock ou les commande.
+          Les familles du catalogue Zolpan, avec les prix du magasin de Tarbes.
+          Chaque entrée ouvre le catalogue interne, filtré sur la famille —
+          l'achat ne quitte pas le site.
         </p>
       </div>
 
@@ -317,13 +317,13 @@
           <h3>Peintures</h3>
           <p>Cinq sous-familles, du mur intérieur à l'étanchéité de toiture terrasse.</p>
           <div class="link-list">
-            <a href="https://www.zolpan.fr/catalogue-produits/peintures/interieur" target="_blank" rel="noopener">Intérieur</a>
-            <a href="https://www.zolpan.fr/catalogue-produits/peintures/facade-et-ite" target="_blank" rel="noopener">Façade et ITE</a>
-            <a href="https://www.zolpan.fr/catalogue-produits/peintures/toitures" target="_blank" rel="noopener">Toitures</a>
-            <a href="https://www.zolpan.fr/catalogue-produits/peintures/bois-metal-et-industrie" target="_blank" rel="noopener">Bois, Métal et Industrie</a>
-            <a href="https://www.zolpan.fr/catalogue-produits/peintures/sols-et-etancheite" target="_blank" rel="noopener">Sols et Etanchéité</a>
+            <a href="catalogue.html?famille=interieur">Intérieur</a>
+            <a href="catalogue.html?famille=facade">Façade et ITE</a>
+            <a href="catalogue.html?famille=facade">Toitures</a>
+            <a href="catalogue.html?famille=bois-metal">Bois, Métal et Industrie</a>
+            <a href="catalogue.html?famille=sols">Sols et Etanchéité</a>
           </div>
-          <a class="head-link" href="https://www.zolpan.fr/catalogue-produits/peintures" target="_blank" rel="noopener">Toute la famille</a>
+          <a class="head-link" href="catalogue.html">Toute la famille</a>
         </article>
 
         <article class="svc-card">
@@ -331,10 +331,10 @@
           <h3>Revêtements mur et sol</h3>
           <p>Toiles, fibres et sols souples : la finition quand la peinture ne suffit plus.</p>
           <div class="link-list">
-            <a href="https://www.zolpan.fr/catalogue-produits/revetements-mur-et-sol/mur" target="_blank" rel="noopener">Mur</a>
-            <a href="https://www.zolpan.fr/catalogue-produits/revetements-mur-et-sol/sol" target="_blank" rel="noopener">Sol</a>
+            <a href="catalogue.html?famille=revetements">Mur</a>
+            <a href="catalogue.html?famille=revetements">Sol</a>
           </div>
-          <a class="head-link" href="https://www.zolpan.fr/catalogue-produits/revetements-mur-et-sol" target="_blank" rel="noopener">Toute la famille</a>
+          <a class="head-link" href="catalogue.html?famille=revetements">Toute la famille</a>
         </article>
 
         <article class="svc-card">
@@ -342,11 +342,11 @@
           <h3>Préparation et outillage</h3>
           <p>Tout ce qui se passe avant et pendant la couche de finition.</p>
           <div class="link-list">
-            <a href="https://www.zolpan.fr/catalogue-produits/preparation-et-outillage/preparation" target="_blank" rel="noopener">Préparation</a>
-            <a href="https://www.zolpan.fr/catalogue-produits/preparation-et-outillage/materiel" target="_blank" rel="noopener">Matériel</a>
-            <a href="https://www.zolpan.fr/catalogue-produits/preparation-et-outillage/outillage" target="_blank" rel="noopener">Outillage</a>
+            <a href="catalogue.html?famille=preparation">Préparation</a>
+            <a href="catalogue.html?famille=preparation">Matériel</a>
+            <a href="catalogue.html?famille=preparation">Outillage</a>
           </div>
-          <a class="head-link" href="https://www.zolpan.fr/catalogue-produits/preparation-et-outillage" target="_blank" rel="noopener">Toute la famille</a>
+          <a class="head-link" href="catalogue.html?famille=preparation">Toute la famille</a>
         </article>
       </div>
     </div>
@@ -360,7 +360,8 @@
         <h2>Douze familles, un seul interlocuteur</h2>
         <p class="lede">
           Chaque famille correspond à un support et à un système de mise en
-          œuvre. Cliquez pour la fiche détaillée du réseau.
+          œuvre. Le lien ouvre les références correspondantes du magasin, avec
+          les prix et le panier.
         </p>
       </div>
 
@@ -369,93 +370,93 @@
           <span class="svc-kicker">Préparation</span>
           <h3>Enduit intérieur</h3>
           <p>Enduits de dressage, de lissage et de finition pour reprendre un mur avant peinture.</p>
-          <a class="head-link" href="https://www.zolpan.fr/expertises/par-gamme/nos-enduits-interieurs" target="_blank" rel="noopener">Voir la gamme</a>
+          <a class="head-link" href="catalogue.html?famille=interieur">Voir la gamme</a>
         </article>
 
         <article class="svc-card">
           <span class="svc-kicker">Intérieur</span>
           <h3>Peintures intérieures</h3>
           <p>Mates, satinées, velours, laquées : murs et plafonds, pièces à vivre, cuisine et salle de bain.</p>
-          <a class="head-link" href="https://www.zolpan.fr/expertises/par-gamme/nos-peintures-interieures" target="_blank" rel="noopener">Voir la gamme</a>
+          <a class="head-link" href="catalogue.html?famille=interieur">Voir la gamme</a>
         </article>
 
         <article class="svc-card">
           <span class="svc-kicker">Extérieur</span>
           <h3>Peinture façade extérieur</h3>
           <p>Revêtements et peintures façade, traitements hydrofuges et systèmes de rénovation.</p>
-          <a class="head-link" href="https://www.zolpan.fr/expertises/par-gamme/nos-peintures-facades" target="_blank" rel="noopener">Voir la gamme</a>
+          <a class="head-link" href="catalogue.html?famille=facade">Voir la gamme</a>
         </article>
 
         <article class="svc-card">
           <span class="svc-kicker">Bois</span>
           <h3>Peintures bois et lasures</h3>
           <p>Lasures, saturateurs, peintures opaques et traitements pour les bois extérieurs et intérieurs.</p>
-          <a class="head-link" href="https://www.zolpan.fr/expertises/par-gamme/nos-peintures-bois-et-lasures" target="_blank" rel="noopener">Voir la gamme</a>
+          <a class="head-link" href="catalogue.html?famille=bois-metal">Voir la gamme</a>
         </article>
 
         <article class="svc-card">
           <span class="svc-kicker">Métal</span>
           <h3>Peintures métal</h3>
           <p>Primaires antirouille, laques et finitions pour fer, acier et galvanisé.</p>
-          <a class="head-link" href="https://www.zolpan.fr/expertises/par-gamme/nos-peintures-metal" target="_blank" rel="noopener">Voir la gamme</a>
+          <a class="head-link" href="catalogue.html?famille=bois-metal">Voir la gamme</a>
         </article>
 
         <article class="svc-card">
           <span class="svc-kicker">Sol</span>
           <h3>Peintures sol</h3>
           <p>Peintures et résines pour sols intérieurs et extérieurs, garages, ateliers et locaux techniques.</p>
-          <a class="head-link" href="https://www.zolpan.fr/expertises/par-gamme/nos-peintures-sols" target="_blank" rel="noopener">Voir la gamme</a>
+          <a class="head-link" href="catalogue.html?famille=sols">Voir la gamme</a>
         </article>
 
         <article class="svc-card">
           <span class="svc-kicker">Toiture</span>
           <h3>Peintures toitures en pente</h3>
           <p>Revêtements de toiture, protection et teinte des tuiles et des supports en pente.</p>
-          <a class="head-link" href="https://www.zolpan.fr/expertises/par-gamme/nos-peintures-toitures-en-pente" target="_blank" rel="noopener">Voir la gamme</a>
+          <a class="head-link" href="catalogue.html?famille=facade">Voir la gamme</a>
         </article>
 
         <article class="svc-card">
           <span class="svc-kicker">Façade technique</span>
           <h3>Isolation thermique extérieure</h3>
           <p>Systèmes complets d'ITE : isolants, colles, enduits armés et finitions.</p>
-          <a class="head-link" href="https://www.zolpan.fr/expertises/par-gamme/isolation-thermique-par-l-exterieur" target="_blank" rel="noopener">Voir la gamme</a>
+          <a class="head-link" href="catalogue.html?famille=facade">Voir la gamme</a>
         </article>
 
         <article class="svc-card">
           <span class="svc-kicker">Étanchéité</span>
           <h3>Étanchéité liquide</h3>
           <p>Résines d'étanchéité pour terrasses, balcons, salles d'eau et toitures plates.</p>
-          <a class="head-link" href="https://www.zolpan.fr/expertises/par-gamme/etancheite-liquide" target="_blank" rel="noopener">Voir la gamme</a>
+          <a class="head-link" href="catalogue.html?famille=sols">Voir la gamme</a>
         </article>
 
         <article class="svc-card">
           <span class="svc-kicker">Décoration</span>
           <h3>Revêtements de murs</h3>
           <p>Toiles, fibres et revêtements muraux, y compris les solutions techniques pour murs abîmés.</p>
-          <a class="head-link" href="https://www.zolpan.fr/expertises/par-gamme/nos-revetements-murs" target="_blank" rel="noopener">Voir la gamme</a>
+          <a class="head-link" href="catalogue.html?famille=revetements">Voir la gamme</a>
         </article>
 
         <article class="svc-card">
           <span class="svc-kicker">Décoration</span>
           <h3>Revêtement de sol</h3>
           <p>Sols souples, PVC et revêtements techniques pour la rénovation comme pour le neuf.</p>
-          <a class="head-link" href="https://www.zolpan.fr/expertises/par-gamme/nos-revetements-sols" target="_blank" rel="noopener">Voir la gamme</a>
+          <a class="head-link" href="catalogue.html?famille=revetements">Voir la gamme</a>
         </article>
 
         <article class="svc-card">
           <span class="svc-kicker">Chantier</span>
           <h3>Matériel et outillage</h3>
           <p>Rouleaux, pinceaux, brosses, pulvérisateurs, protections et consommables de chantier.</p>
-          <a class="head-link" href="https://www.zolpan.fr/expertises/par-gamme/nos-materiels-outillages" target="_blank" rel="noopener">Voir la gamme</a>
+          <a class="head-link" href="catalogue.html?famille=preparation">Voir la gamme</a>
         </article>
       </div>
 
       <div class="mini-grid" style="margin-top:18px;">
-        <a class="mini" href="https://www.zolpan.fr/catalogue-produits/peintures" target="_blank" rel="noopener">
+        <a class="mini" href="catalogue.html">
           <strong>Catalogue peintures</strong>
           <span>Intérieur, façade et ITE, toitures, bois-métal-industrie, sols et étanchéité.</span>
         </a>
-        <a class="mini" href="https://www.zolpan.fr/catalogue-produits/preparation-et-outillage" target="_blank" rel="noopener">
+        <a class="mini" href="catalogue.html?famille=preparation">
           <strong>Préparation et outillage</strong>
           <span>Préparation, matériel et outillage classés par usage.</span>
         </a>
@@ -892,6 +893,8 @@
 </footer>
 
 <script src="assets/app.js" defer></script>
+<script src="assets/produits-data.js" defer></script>
+<script src="assets/panier.js" defer></script>
 <script src="assets/assistant.js" defer></script>
 </body>
 </html>
