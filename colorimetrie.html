@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Colorimétrie et simulateur de couleurs — Zolpan Tarbes</title>
+<meta name="description" content="Simulateur de couleurs gratuit dans le navigateur, nuanciers intérieur et façade, recherche de couleur, échantillons et étude couleurs. Depuis le magasin Zolpan de Tarbes.">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#0b0d0b">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Colorimétrie et simulateur de couleurs — Zolpan Tarbes">
+<meta property="og:description" content="Essayez une teinte sur un mur ou une façade, parcourez les nuanciers du réseau et demandez un échantillon au magasin de Tarbes.">
+<meta property="og:site_name" content="Zolpan Tarbes">
+<meta property="og:url" content="https://www.zolpan-tarbes.fr/colorimetrie.html">
+<meta property="og:image" content="https://www.zolpan-tarbes.fr/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Colorimétrie et simulateur de couleurs — Zolpan Tarbes">
+<meta name="twitter:description" content="Essayez une teinte sur un mur ou une façade, parcourez les nuanciers du réseau et demandez un échantillon au magasin de Tarbes.">
+<meta name="twitter:image" content="https://www.zolpan-tarbes.fr/assets/og.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23009640'/%3E%3Cpath d='M18 18h28L18 46h28' fill='none' stroke='%23fff' stroke-width='7' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add("js")</script>
+<link rel="stylesheet" href="assets/styles.css">
+<!-- Donnees structurees : magasin, page, fil d'Ariane. -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": ["HardwareStore", "PaintStore"],
+      "@id": "https://www.zolpan-tarbes.fr/#magasin",
+      "name": "Zolpan Tarbes",
+      "url": "https://www.zolpan-tarbes.fr/",
+      "image": "https://www.zolpan-tarbes.fr/assets/og.png",
+      "logo": "https://www.zolpan-tarbes.fr/assets/og.png",
+      "description": "Magasin de peintures, rev\u00eatements murs et sols, pr\u00e9paration et outillage. Conseil et mise \u00e0 la teinte sur place.",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Chemin de Cognac",
+        "postalCode": "65000",
+        "addressLocality": "Tarbes",
+        "addressRegion": "Occitanie",
+        "addressCountry": "FR"
+      },
+      "geo": { "@type": "GeoCoordinates", "latitude": 43.237656, "longitude": 0.045728 },
+      "hasMap": "https://www.google.com/maps?q=Zolpan+Tarbes+Chemin+de+Cognac+65000+Tarbes",
+      "telephone": "+33562518080",
+      "faxNumber": "+33562937851",
+      "priceRange": "\u20ac\u20ac",
+      "currenciesAccepted": "EUR",
+      "openingHoursSpecification": [
+        {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+          "opens": "07:30",
+          "closes": "12:00"
+        },
+        {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+          "opens": "13:30",
+          "closes": "17:30"
+        }
+      ],
+      "areaServed": [
+        { "@type": "City", "name": "Tarbes" },
+        { "@type": "City", "name": "Lourdes" },
+        { "@type": "City", "name": "Lannemezan" },
+        { "@type": "City", "name": "Pau" }
+      ],
+      "parentOrganization": { "@type": "Organization", "name": "Zolpan" }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://www.zolpan-tarbes.fr/colorimetrie.html#page",
+      "url": "https://www.zolpan-tarbes.fr/colorimetrie.html",
+      "name": "Colorim\u00e9trie et nuancier RAL",
+      "inLanguage": "fr-FR",
+      "about": { "@id": "https://www.zolpan-tarbes.fr/#magasin" },
+      "isPartOf": { "@id": "https://www.zolpan-tarbes.fr/#magasin" }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://www.zolpan-tarbes.fr/" },
+        { "@type": "ListItem", "position": 2, "name": "Colorim\u00e9trie", "item": "https://www.zolpan-tarbes.fr/colorimetrie.html" }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<div class="topbar" role="region" aria-label="Informations pratiques">
+  <div class="wrap">
+    <ul class="topbar-list">
+      <li>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+        Chemin de Cognac, 65000 Tarbes
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        Lun–Ven · 7h30–12h00 / 13h30–17h30
+      </li>
+    </ul>
+    <ul class="topbar-list">
+      <li>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7Z"/><path d="m3 7 9 5 9-5"/></svg>
+        Peintures fabriquées en France
+      </li>
+    </ul>
+  </div>
+</div>
+
+<header class="site-header" data-header>
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">Z</span>
+      <span class="brand-text">
+        <span class="brand-name">ZOLPAN</span>
+        <span class="brand-sub">Tarbes · 65000</span>
+      </span>
+    </a>
+
+    <nav class="nav" aria-label="Navigation principale">
+      <a href="index.html#magasin">Magasin</a>
+      <a href="services.html">Services</a>
+      <a href="gammes.html">Produits</a>
+      <a href="colorimetrie.html" aria-current="page">Couleurs</a>
+      <a href="groupe.html">Réseau</a>
+      <a href="plans-3d.html">Plans 3D</a>
+    </nav>
+
+    <div class="header-actions">
+      <a class="header-phone" href="tel:+33562518080">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.6a2 2 0 0 1-.5 2.1L8 9.6a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.8.3 1.7.5 2.6.6a2 2 0 0 1 1.7 2Z"/></svg>
+        05 62 51 80 80
+      </a>
+      <a class="header-devis" href="devis.html">Devis</a>
+      <button class="burger" aria-expanded="false" aria-controls="menu-mobile" aria-label="Ouvrir le menu"><span></span></button>
+    </div>
+  </div>
+
+  <!-- ===================== MÉGA-BARRE ===================== -->
+  <div class="megabar" data-megabar>
+    <div class="wrap megabar-inner">
+      <details class="mega">
+        <summary>Produits<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="mega-panel">
+          <div class="mega-col">
+            <span class="mega-kicker">Catalogue produits</span>
+            <a href="gammes.html#catalogue">Peintures</a>
+            <a href="gammes.html#catalogue">Revêtements mur et sol</a>
+            <a href="gammes.html#catalogue">Préparation et outillage</a>
+            <a href="gammes.html#catalogue">Toute l'arborescence</a>
+          </div>
+          <div class="mega-col">
+            <span class="mega-kicker">Par gamme</span>
+            <a href="gammes.html#gammes">Les douze familles</a>
+            <a href="gammes.html#gammes">Peintures intérieures</a>
+            <a href="gammes.html#gammes">Façade et ITE</a>
+            <a href="gammes.html#gammes">Bois, métal, sols, toitures</a>
+          </div>
+          <div class="mega-col">
+            <span class="mega-kicker">Par métier</span>
+            <a href="gammes.html#metiers">Neuf métiers</a>
+            <a href="gammes.html#metiers">Chantiers de référence</a>
+            <a href="gammes.html#innovations">Innovations produits</a>
+            <a href="gammes.html#conseils">Tous nos conseils</a>
+          </div>
+        </div>
+      </details>
+
+      <details class="mega">
+        <summary>Couleurs<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="mega-panel">
+          <div class="mega-col">
+            <span class="mega-kicker">Simuler</span>
+            <a href="#simulateur">Simulateur de couleurs</a>
+            <a href="#outils-couleurs">Tous nos outils couleurs</a>
+            <a href="#nuanciers">Échantillons et documentations</a>
+            <a href="https://www.zolpan.fr/rechercher-une-couleur" target="_blank" rel="noopener">Rechercher une couleur</a>
+          </div>
+          <div class="mega-col">
+            <span class="mega-kicker">Couleurs intérieures</span>
+            <a href="https://www.zolpan.fr/colorimetrie/couleurs-interieures/nuancier-couleur-cromology" target="_blank" rel="noopener">Nuancier Intérieur Cromology</a>
+            <a href="https://www.zolpan.fr/colorimetrie/couleurs-interieures/infiniment-zolpan-4" target="_blank" rel="noopener">Infiniment Zolpan 4</a>
+            <a href="https://www.zolpan.fr/colorimetrie/couleurs-interieures/nuancier-zolpachrom-3" target="_blank" rel="noopener">Nuancier Zolpachrom 3</a>
+          </div>
+          <div class="mega-col">
+            <span class="mega-kicker">Couleurs façade</span>
+            <a href="https://www.zolpan.fr/colorimetrie/couleurs-facade/nuancier-facade-cromology" target="_blank" rel="noopener">Nuancier Façade Cromology</a>
+            <a href="https://www.zolpan.fr/colorimetrie/couleurs-facade/nuancier-facades-regionales" target="_blank" rel="noopener">Façades Régionales</a>
+            <a href="https://www.zolpan.fr/colorimetrie/couleurs-facade/facades-minerales" target="_blank" rel="noopener">Façades Minérales</a>
+            <a href="https://www.zolpan.fr/colorimetrie/couleurs-facade/pigments-reflechissants" target="_blank" rel="noopener">Pigments réfléchissants</a>
+          </div>
+        </div>
+      </details>
+
+      <details class="mega">
+        <summary>Services<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="mega-panel">
+          <div class="mega-col">
+            <span class="mega-kicker">Au magasin</span>
+            <a href="services.html#technique">Accompagnement technique</a>
+            <a href="services.html#pros">Services pros</a>
+            <a href="services.html#technique">Récupération de déchets</a>
+            <a href="devis.html">Demander un devis</a>
+          </div>
+          <div class="mega-col">
+            <span class="mega-kicker">Outils en ligne</span>
+            <a href="services.html#outils">Tous les outils</a>
+            <a href="#simulateur">Simulateur couleurs PC</a>
+            <a href="https://www.zolpan.fr/calculateur-de-peinture" target="_blank" rel="noopener">Calculateur de peinture</a>
+            <a href="https://www.zolpan.fr/services-et-outils/outils-en-ligne/application-mobile-zolpan-tout-pour-vos-chantiers-en-quelques-clics" target="_blank" rel="noopener">App mobile ZOLPAN</a>
+          </div>
+          <div class="mega-col">
+            <span class="mega-kicker">Prescription</span>
+            <a href="https://www.zolpan.fr/espace-prescription/recevez-gratuitement-un-cctp" target="_blank" rel="noopener">CCTP Zolpan</a>
+            <a href="https://www.zolpan.fr/espace-prescription/notre-service-prescription" target="_blank" rel="noopener">Service Prescription</a>
+            <a href="https://www.zolpan.fr/espace-prescription/etudes-couleurs" target="_blank" rel="noopener">Études couleurs</a>
+            <a href="https://www.zolpan.fr/galerie-chantiers" target="_blank" rel="noopener">Chantiers de référence</a>
+          </div>
+        </div>
+      </details>
+
+      <details class="mega">
+        <summary>Réseau<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="mega-panel">
+          <div class="mega-col">
+            <span class="mega-kicker">Le magasin</span>
+            <a href="index.html#magasin">Présentation</a>
+            <a href="index.html#horaires">Horaires</a>
+            <a href="plans-3d.html">Plan 3D et accès</a>
+            <a href="index.html#proximite">Magasins voisins</a>
+          </div>
+          <div class="mega-col">
+            <span class="mega-kicker">La marque</span>
+            <a href="groupe.html#histoire">Notre histoire</a>
+            <a href="groupe.html#engagements">Engagement responsable</a>
+            <a href="groupe.html#offres">Offres du moment</a>
+            <a href="points-de-vente.html">Tous les points de vente</a>
+          </div>
+          <div class="mega-col">
+            <span class="mega-kicker">Aller plus loin</span>
+            <a href="gammes.html#conseils">Tous nos conseils</a>
+            <a href="gammes.html#gammes">Les douze gammes</a>
+            <a href="https://www.zolpan.fr/services-et-outils/catalogue-papier-zolpan" target="_blank" rel="noopener">Guide Pro 2026</a>
+            <a href="https://www.zolpan.fr/services-et-outils/services-pros/programme-fidelite-enjoy-team" target="_blank" rel="noopener">Enjoy Team</a>
+          </div>
+        </div>
+      </details>
+
+      <a class="mega-plain" href="plans-3d.html">Plans 3D</a>
+    </div>
+  </div>
+
+  <div class="mobile-menu" id="menu-mobile">
+    <div class="wrap">
+      <a href="index.html#magasin">Magasin</a>
+      <a href="services.html">Services</a>
+      <a href="gammes.html">Produits</a>
+      <a href="colorimetrie.html" aria-current="page">Couleurs</a>
+      <a href="groupe.html">Réseau</a>
+      <a href="plans-3d.html">Plans 3D</a>
+      <a href="index.html#horaires">Horaires</a>
+      <a href="index.html#contact">Contact</a>
+      <a href="devis.html">Devis</a>
+      <a href="points-de-vente.html">Points de vente</a>
+      <a class="btn" href="tel:+33562518080">Appeler le magasin</a>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="breadcrumb" aria-label="Fil d'Ariane">
+        <a href="index.html">Accueil</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Couleurs</span>
+      </nav>
+      <span class="eyebrow eyebrow--light">Colorimétrie</span>
+      <h1 style="margin-top:16px;">La couleur, jusqu'au pot</h1>
+      <p class="lede" style="max-width:64ch;">
+        Un simulateur qui tourne dans votre navigateur, les nuanciers du réseau,
+        la recherche de couleur et les échantillons du magasin. De quoi éliminer
+        les fausses pistes avant de commander.
+      </p>
+    </div>
+  </section>
+
+  <!-- ===================== SIMULATEUR ===================== -->
+  <section class="section" id="simulateur">
+    <div class="wrap">
+      <div class="section-head section-head--wide">
+        <span class="eyebrow">01 — Simulateur</span>
+        <h2>Posez une teinte sur un mur, ou sur une façade</h2>
+        <p class="lede">
+          Choisissez une scène, cliquez la surface à peindre, puis une teinte.
+          Tout se calcule dans la page : aucune image envoyée, aucun serveur.
+        </p>
+      </div>
+
+      <div class="sim">
+        <div>
+          <div class="sim-stage">
+            <svg class="sim-scene" id="scene-interieur" viewBox="0 0 640 420" role="img" aria-label="Pièce en perspective : plafond, deux murs latéraux, mur de fond avec fenêtre, sol">
+              <defs>
+                <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#dff0e6"/>
+                  <stop offset="1" stop-color="#f8fbf9"/>
+                </linearGradient>
+                <linearGradient id="floorLight" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#ffffff" stop-opacity=".18"/>
+                  <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+
+              <polygon class="sim-surface" data-surface="ceiling" points="0,0 640,0 500,78 140,78" fill="#F7F7F4"/>
+              <polygon class="sim-surface" data-surface="left" points="0,0 140,78 140,342 0,420" fill="#DCD5C6"/>
+              <polygon class="sim-surface" data-surface="right" points="640,0 640,420 500,342 500,78" fill="#E4DDCE"/>
+              <polygon class="sim-surface" data-surface="back" points="140,78 500,78 500,342 140,342" fill="#EFE9DC"/>
+              <polygon class="sim-surface" data-surface="floor" points="0,420 140,342 500,342 640,420" fill="#C8A57A"/>
+              <polygon points="0,420 140,342 500,342 640,420" fill="url(#floorLight)" pointer-events="none"/>
+
+              <polygon points="140,334 500,334 500,342 140,342" fill="#ffffff" opacity=".55" pointer-events="none"/>
+
+              <g pointer-events="none">
+                <rect x="196" y="104" width="110" height="130" rx="2" fill="#ffffff" opacity=".92"/>
+                <rect x="203" y="111" width="96" height="116" fill="url(#glass)"/>
+                <line x1="251" y1="111" x2="251" y2="227" stroke="#ffffff" stroke-width="4"/>
+                <line x1="203" y1="169" x2="299" y2="169" stroke="#ffffff" stroke-width="4"/>
+              </g>
+
+              <g pointer-events="none">
+                <rect x="272" y="238" width="176" height="36" rx="9" fill="#3a423c"/>
+                <rect x="266" y="266" width="188" height="54" rx="11" fill="#2b322d"/>
+                <rect x="276" y="274" width="78" height="30" rx="7" fill="#39423b"/>
+                <rect x="366" y="274" width="78" height="30" rx="7" fill="#39423b"/>
+                <rect x="266" y="314" width="12" height="14" rx="3" fill="#20241f"/>
+                <rect x="442" y="314" width="12" height="14" rx="3" fill="#20241f"/>
+              </g>
+
+              <g pointer-events="none">
+                <path d="M498 320h30l-4 40h-22z" fill="#8a8f88"/>
+                <path d="M513 320c-14-16-18-34-8-48 6 14 10 26 10 36 4-14 12-26 24-32-4 18-12 32-24 42z" fill="#5c8a6b"/>
+                <path d="M513 320c12-10 22-24 24-40 8 14 4 30-6 40z" fill="#7fae8c"/>
+              </g>
+
+              <ellipse cx="352" cy="386" rx="168" ry="22" fill="#ffffff" opacity=".14" pointer-events="none"/>
+            </svg>
+
+            <svg class="sim-scene" id="scene-facade" viewBox="0 0 640 420" role="img" aria-label="Façade de maison : mur, toiture, menuiseries et porte" hidden>
+              <defs>
+                <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#e8f1ee"/>
+                  <stop offset="1" stop-color="#f7faf7"/>
+                </linearGradient>
+                <linearGradient id="windowGlass" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#c9dcd4"/>
+                  <stop offset=".6" stop-color="#eaf3ee"/>
+                  <stop offset="1" stop-color="#d3e3db"/>
+                </linearGradient>
+              </defs>
+
+              <rect width="640" height="420" fill="url(#sky)" pointer-events="none"/>
+              <rect y="352" width="640" height="68" fill="#dfe4dd" pointer-events="none"/>
+              <ellipse cx="320" cy="356" rx="250" ry="14" fill="#0b0d0b" opacity=".07" pointer-events="none"/>
+
+              <polygon class="sim-surface" data-surface="facade" points="120,152 520,152 520,354 120,354" fill="#E5D8C4"/>
+
+              <polygon class="sim-surface" data-surface="roof" points="98,154 320,44 542,154" fill="#4A4F4B"/>
+              <rect class="sim-surface" data-surface="roof" x="424" y="72" width="30" height="56" fill="#4A4F4B"/>
+
+              <g pointer-events="none">
+                <rect x="170" y="200" width="72" height="74" fill="url(#windowGlass)"/>
+                <rect x="398" y="200" width="72" height="74" fill="url(#windowGlass)"/>
+                <line x1="206" y1="200" x2="206" y2="274" stroke="#ffffff" stroke-width="3"/>
+                <line x1="170" y1="237" x2="242" y2="237" stroke="#ffffff" stroke-width="3"/>
+                <line x1="434" y1="200" x2="434" y2="274" stroke="#ffffff" stroke-width="3"/>
+                <line x1="398" y1="237" x2="470" y2="237" stroke="#ffffff" stroke-width="3"/>
+              </g>
+
+              <rect class="sim-surface" data-surface="joinery" x="146" y="196" width="22" height="82" rx="2" fill="#3E5A42"/>
+              <rect class="sim-surface" data-surface="joinery" x="244" y="196" width="22" height="82" rx="2" fill="#3E5A42"/>
+              <rect class="sim-surface" data-surface="joinery" x="374" y="196" width="22" height="82" rx="2" fill="#3E5A42"/>
+              <rect class="sim-surface" data-surface="joinery" x="472" y="196" width="22" height="82" rx="2" fill="#3E5A42"/>
+              <rect class="sim-surface" data-surface="joinery" x="166" y="196" width="80" height="8" fill="#3E5A42"/>
+              <rect class="sim-surface" data-surface="joinery" x="394" y="196" width="80" height="8" fill="#3E5A42"/>
+
+              <rect x="290" y="272" width="60" height="82" rx="2" fill="#2b322d" pointer-events="none"/>
+              <circle cx="340" cy="314" r="3" fill="#c9dcd4" pointer-events="none"/>
+              <polygon points="290,354 350,354 392,420 248,420" fill="#d7dcd4" pointer-events="none"/>
+            </svg>
+
+            <p class="sim-hint">Cliquez une surface, puis une teinte</p>
+          </div>
+
+          <div class="sim-tabs" style="margin-top:12px;">
+            <button type="button" data-scene="interieur" aria-pressed="true">Intérieur</button>
+            <button type="button" data-scene="facade" aria-pressed="false">Façade</button>
+          </div>
+        </div>
+
+        <div class="sim-panel">
+          <div class="sim-block">
+            <span class="sim-label">Surface à peindre</span>
+            <div class="sim-targets" id="sim-targets" role="group" aria-label="Surface sélectionnée"></div>
+          </div>
+
+          <div class="sim-block">
+            <span class="sim-label">Famille</span>
+            <div class="sim-families" id="sim-families" role="group" aria-label="Filtrer par famille de teintes"></div>
+          </div>
+
+          <div class="sim-block">
+            <span class="sim-label">Teinte RAL</span>
+            <div class="sim-swatches" id="sim-swatches" role="group" aria-label="Nuancier RAL classique"></div>
+          </div>
+
+          <div class="sim-current">
+            <span class="sim-chip" id="sim-chip" aria-hidden="true"></span>
+            <div class="sim-current-text">
+              <strong id="sim-name">Ivoire</strong>
+              <span id="sim-ral">RAL 1014</span>
+              <span id="sim-hex">#DDC49A</span>
+            </div>
+          </div>
+
+          <p class="sim-note">
+            Repères du RAL classique, ceux que le magasin met à la teinte au
+            comptoir. Un écran éclaircit ou assombrit toujours : seul un
+            échantillon appliqué sur le support fait foi.
+          </p>
+
+          <div class="sim-actions">
+            <button class="btn btn--outline" type="button" id="sim-reset">Réinitialiser</button>
+            <a class="btn" id="sim-sample" href="devis.html?projet=couleur">Demander cet échantillon</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== NUANCIERS ===================== -->
+  <section class="section section--soft" id="nuanciers">
+    <div class="wrap">
+      <div class="section-head section-head--wide">
+        <span class="eyebrow">02 — Nuanciers</span>
+        <h2>Les nuanciers du réseau</h2>
+        <p class="lede">
+          Chaque nuancier correspond à une famille de produits. Le magasin tient
+          les échantillons et réalise la mise à la teinte sur place.
+        </p>
+      </div>
+
+      <div class="split">
+        <div class="svc-card">
+          <span class="svc-kicker">Couleurs intérieures</span>
+          <h3>Intérieur</h3>
+          <p>Trois nuanciers pour les murs, plafonds et boiseries intérieures.</p>
+          <div class="link-list">
+            <a href="https://www.zolpan.fr/colorimetrie/couleurs-interieures/nuancier-couleur-cromology" target="_blank" rel="noopener">Nuancier Intérieur Cromology</a>
+            <a href="https://www.zolpan.fr/colorimetrie/couleurs-interieures/infiniment-zolpan-4" target="_blank" rel="noopener">Infiniment Zolpan 4</a>
+            <a href="https://www.zolpan.fr/colorimetrie/couleurs-interieures/nuancier-zolpachrom-3" target="_blank" rel="noopener">Nuancier Zolpachrom 3</a>
+          </div>
+        </div>
+
+        <div class="svc-card">
+          <span class="svc-kicker">Couleurs façade</span>
+          <h3>Façade</h3>
+          <p>Quatre familles, dont les teintes régionales et les pigments réfléchissants.</p>
+          <div class="link-list">
+            <a href="https://www.zolpan.fr/colorimetrie/couleurs-facade/nuancier-facade-cromology" target="_blank" rel="noopener">Nuancier Façade Cromology</a>
+            <a href="https://www.zolpan.fr/colorimetrie/couleurs-facade/nuancier-facades-regionales" target="_blank" rel="noopener">Nuancier Façades Régionales</a>
+            <a href="https://www.zolpan.fr/colorimetrie/couleurs-facade/facades-minerales" target="_blank" rel="noopener">Nuancier Façades Minérales</a>
+            <a href="https://www.zolpan.fr/colorimetrie/couleurs-facade/pigments-reflechissants" target="_blank" rel="noopener">Technologie Pigments réfléchissants</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="mini-grid" style="margin-top:18px;">
+        <a class="mini" href="https://www.zolpan.fr/colorimetrie/outils-couleurs/telecharger-nos-nuanciers-numeriques" target="_blank" rel="noopener">
+          <strong>Télécharger les nuanciers numériques</strong>
+          <span>Les nuanciers en fichier, pour travailler sur plan ou sur écran.</span>
+        </a>
+        <a class="mini" href="https://www.zolpan.fr/rechercher-une-couleur" target="_blank" rel="noopener">
+          <strong>Rechercher une couleur</strong>
+          <span>Retrouver une teinte par son nom ou par sa référence.</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== OUTILS ===================== -->
+  <section class="section" id="outils-couleurs">
+    <div class="wrap">
+      <div class="section-head section-head--wide">
+        <span class="eyebrow">03 — Outils couleurs</span>
+        <h2>Cinq outils, un seul objectif : ne pas se tromper</h2>
+        <p class="lede">
+          Du simulateur en ligne à l'échantillon physique, chaque outil répond à
+          une question différente.
+        </p>
+      </div>
+
+      <div class="svc-grid">
+        <article class="svc-card">
+          <span class="svc-kicker">Écran</span>
+          <h3>Simulateur de couleurs</h3>
+          <p>Le simulateur du réseau, sur PC : importez une photo, posez les teintes, comparez.</p>
+          <a class="head-link" href="https://www.zolpan.fr/simulateur-zolpan" target="_blank" rel="noopener">Lancer le simulateur</a>
+        </article>
+
+        <article class="svc-card">
+          <span class="svc-kicker">Étude</span>
+          <h3>Demander une étude couleurs</h3>
+          <p>Une palette argumentée pour une façade, un intérieur ou un projet complet.</p>
+          <a class="head-link" href="https://www.zolpan.fr/colorimetrie/outils-couleurs/etudes-couleurs" target="_blank" rel="noopener">Demander une étude</a>
+        </article>
+
+        <article class="svc-card">
+          <span class="svc-kicker">Papier</span>
+          <h3>Échantillons et documentations</h3>
+          <p>Les échantillons physiques et les documentations produits, à retirer au magasin.</p>
+          <a class="head-link" href="https://www.zolpan.fr/colorimetrie/outils-couleurs/echantillons-documentations" target="_blank" rel="noopener">Voir les échantillons</a>
+        </article>
+
+        <article class="svc-card">
+          <span class="svc-kicker">Vue d'ensemble</span>
+          <h3>Tous nos outils couleurs</h3>
+          <p>La page qui rassemble simulateur, nuanciers numériques, études et recherche de couleur.</p>
+          <a class="head-link" href="https://www.zolpan.fr/colorimetrie/outils-couleurs" target="_blank" rel="noopener">Tous les outils</a>
+        </article>
+
+        <article class="svc-card">
+          <span class="svc-kicker">Précision</span>
+          <h3>Perception et précision des couleurs</h3>
+          <p>Pourquoi deux personnes ne voient pas la même teinte, et pourquoi la lumière change tout.</p>
+          <a class="head-link" href="https://www.zolpan.fr/perception-et-precision-des-couleurs" target="_blank" rel="noopener">Comprendre</a>
+        </article>
+
+        <article class="svc-card">
+          <span class="svc-kicker">Magasin</span>
+          <h3>Mise à la teinte sur place</h3>
+          <p>La teinte est préparée au comptoir de Tarbes, sur les bases du réseau, avant votre départ.</p>
+          <a class="head-link" href="tel:+33562518080">05 62 51 80 80</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PRESCRIPTION ===================== -->
+  <section class="section section--dark" id="prescription">
+    <div class="wrap">
+      <div class="split">
+        <div>
+          <span class="eyebrow eyebrow--light">04 — Prescription</span>
+          <h2 style="margin-top:14px;">Quand la couleur devient une pièce de dossier</h2>
+          <p class="lede" style="margin-top:16px;">
+            Architectes, maîtres d'œuvre, bureaux d'études : la prescription
+            couleur ne se joue pas sur un nuancier posé au comptoir. Le réseau
+            fournit les pièces écrites, les planches et les études.
+          </p>
+          <p class="lede" style="margin-top:14px;">
+            Le magasin de Tarbes fait le relais avec le service Prescription et
+            peut organiser une présentation sur site.
+          </p>
+          <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:24px;">
+            <a class="btn" href="https://www.zolpan.fr/espace-prescription/recevez-gratuitement-un-cctp" target="_blank" rel="noopener">Recevoir un CCTP</a>
+            <a class="btn btn--outline-light" href="https://www.zolpan.fr/espace-prescription/notre-service-prescription" target="_blank" rel="noopener">Service Prescription</a>
+          </div>
+        </div>
+
+        <div class="svc-card svc-card--dark">
+          <span class="svc-kicker">Liens directs</span>
+          <h3>Prescription et références</h3>
+          <div class="link-list">
+            <a href="https://www.zolpan.fr/espace-prescription/recevez-gratuitement-un-cctp" target="_blank" rel="noopener">CCTP Zolpan pour la prescription</a>
+            <a href="https://www.zolpan.fr/espace-prescription/notre-service-prescription" target="_blank" rel="noopener">Contacter notre Service Prescription</a>
+            <a href="https://www.zolpan.fr/espace-prescription/etudes-couleurs" target="_blank" rel="noopener">Demander une étude couleurs</a>
+            <a href="https://www.zolpan.fr/galerie-chantiers" target="_blank" rel="noopener">Voir les chantiers de référence</a>
+            <a href="https://www.zolpan.fr/espace-prescription/telecharger-nos-nuanciers-numeriques" target="_blank" rel="noopener">Télécharger les nuanciers numériques</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== MÉTHODE ===================== -->
+  <section class="section" id="methode">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">05 — Méthode</span>
+        <h2>Quatre étapes, dans cet ordre</h2>
+      </div>
+
+      <div class="grid grid--4">
+        <article class="card">
+          <span class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          </span>
+          <h3>1. Cadrer</h3>
+          <p>Quelle pièce, quelle lumière, quel usage. Une chambre et un couloir n'appellent pas la même teinte.</p>
+        </article>
+        <article class="card">
+          <span class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h18M12 3v18"/></svg>
+          </span>
+          <h3>2. Simuler</h3>
+          <p>Le simulateur élimine les pistes trop claires, trop vertes ou trop froides. Il ne décide pas.</p>
+        </article>
+        <article class="card">
+          <span class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/><circle cx="12" cy="12" r="3"/></svg>
+          </span>
+          <h3>3. Échantillonner</h3>
+          <p>Un échantillon appliqué sur le mur, regardé matin et soir. C'est là que la décision se prend.</p>
+        </article>
+        <article class="card">
+          <span class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6l1 4H8l1-4Z"/><path d="M8 7h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/></svg>
+          </span>
+          <h3>4. Commander</h3>
+          <p>Le magasin met à la teinte et confirme le conditionnement et la quantité.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="cta-band">
+        <div>
+          <h2>Une teinte à valider avant de repeindre ?</h2>
+          <p>
+            Passez au comptoir avec une photo ou un échantillon de tissu : la
+            mise à la teinte se fait sur place, et vous repartez avec un essai.
+          </p>
+        </div>
+        <div class="cta-actions">
+          <a class="btn" href="tel:+33562518080">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.6a2 2 0 0 1-.5 2.1L8 9.6a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.8.3 1.7.5 2.6.6a2 2 0 0 1 1.7 2Z"/></svg>
+            05 62 51 80 80
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html">
+          <span class="brand-mark" aria-hidden="true">Z</span>
+          <span class="brand-text">
+            <span class="brand-name">ZOLPAN</span>
+            <span class="brand-sub">Tarbes · 65000</span>
+          </span>
+        </a>
+        <p>
+          Magasin de peintures, revêtements et outillage.
+          Chemin de Cognac, 65000 Tarbes — 05 62 51 80 80.
+        </p>
+      </div>
+
+      <div class="footer-col">
+        <h3>Le magasin</h3>
+        <ul>
+          <li><a href="index.html#magasin">Présentation</a></li>
+          <li><a href="index.html#horaires">Horaires</a></li>
+          <li><a href="index.html#plan">Plan d'accès</a></li>
+          <li><a href="services.html">Services et outils</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3>Produits</h3>
+        <ul>
+          <li><a href="gammes.html#catalogue">Catalogue produits</a></li>
+          <li><a href="gammes.html#gammes">Les 12 gammes</a></li>
+          <li><a href="gammes.html#metiers">Par métier</a></li>
+          <li><a href="gammes.html#innovations">Innovations</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3>Informations</h3>
+        <ul>
+          <li><a href="colorimetrie.html">Couleurs et nuanciers</a></li>
+          <li><a href="groupe.html">Le réseau Zolpan</a></li>
+          <li><a href="devis.html">Demander un devis</a></li>
+          <li><a href="points-de-vente.html">Tous les points de vente</a></li>
+          <li><a href="plans-3d.html">Plans 3D du réseau</a></li>
+          <li><a href="mentions-legales.html">Mentions légales</a></li>
+          <li><a href="confidentialite.html">Confidentialité</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© <span data-year>2026</span> Zolpan Tarbes — Tous droits réservés. Zolpan est une marque du groupe Cromology.</span>
+      <div class="legal">
+        <a href="mentions-legales.html">Mentions légales</a>
+        <a href="confidentialite.html">Confidentialité</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/app.js" defer></script>
+<script src="assets/simulator.js" defer></script>
+<script src="assets/assistant.js" defer></script>
+</body>
+</html>

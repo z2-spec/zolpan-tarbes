@@ -1,0 +1,50 @@
+# À compléter avant la mise en ligne
+
+Deux pages contiennent des informations que seul l'exploitant du magasin
+possède. Elles sont surlignées en vert dans le texte et listées ici dans
+l'ordre où elles apparaissent.
+
+## `mentions-legales.html` — 14 champs
+
+| # | Champ | Où le trouver |
+|---|-------|---------------|
+| 1 | Raison sociale de la société exploitante | Kbis, en-tête de facture |
+| 2 | Forme juridique (SAS, SARL, EURL…) | Kbis |
+| 3 | Montant du capital social | Kbis, statuts |
+| 4 | Numéro SIRET (14 chiffres) | Kbis, avis SIRENE |
+| 5 | Numéro RCS Tarbes | Kbis |
+| 6 | Numéro de TVA intracommunautaire | Facture, avis fiscal |
+| 7 | Adresse électronique du magasin | Boîte du magasin |
+| 8 | Nom et prénom du représentant légal | Kbis |
+| 9 | Raison sociale de l'hébergeur | Contrat d'hébergement |
+| 10 | Adresse postale de l'hébergeur | Contrat d'hébergement |
+| 11 | Téléphone de l'hébergeur | Contrat d'hébergement |
+| 12 | Site internet de l'hébergeur | Contrat d'hébergement |
+| 13 | Adresse électronique dédiée aux données personnelles | À créer si besoin |
+| 14 | Nom, adresse et site du médiateur de la consommation | Fédération professionnelle de l'enseigne |
+
+## `confidentialite.html` — 3 champs
+
+| # | Champ | Où le trouver |
+|---|-------|---------------|
+| 1 | Raison sociale de la société exploitante | Identique au champ 1 ci-dessus |
+| 2 | Adresse électronique dédiée aux données personnelles | Identique au champ 13 ci-dessus |
+| 3 | Raison sociale et adresse de l'hébergeur | Identique aux champs 9 et 10 ci-dessus |
+
+## Marche à suivre
+
+1. Ouvrir la page concernée, chercher `class="fill"`.
+2. Remplacer tout le `<span class="fill" …>…</span>` par la valeur, en texte
+   simple — pas de `<span>` conservé.
+3. Quand une page n'a plus aucun `class="fill"`, supprimer son bandeau
+   `.legal-todo`.
+4. Vérifier ensuite le rendu sur 375 px : les valeurs longues (raison sociale,
+   adresse d'hébergeur) doivent passer à la ligne sans déborder.
+
+## Ce qui est déjà en place et ne demande rien
+
+- Aucun formulaire n'envoie de données : la page de devis compose un
+  récapitulatif côté navigateur et propose le téléphone, la copie ou l'e-mail.
+- Aucune mesure d'audience, aucun cookie, aucun stockage local.
+- Les seuls tiers contactés sont Google Fonts, IGN Géoplateforme (carte) et
+  zolpan.fr (fiches magasins ouvertes dans un nouvel onglet).
