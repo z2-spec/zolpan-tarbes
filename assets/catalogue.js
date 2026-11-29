@@ -13,6 +13,15 @@
 
   function euros(n) { return window.PANIER.euros(n); }
 
+  /* Les champs produit viennent de produits-data.js, un fichier de donnees.
+     Un guillemet oublie dans une fiche casserait la carte : on echappe avant
+     de composer le HTML, comme partout ailleurs sur le site. */
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
   function normalise(s) {
     return String(s || "")
       .toLowerCase()
@@ -42,23 +51,23 @@
     a.setAttribute("data-ref", p.ref);
 
     a.innerHTML =
-      '<a class="pcard-media" href="produit.html?p=' + encodeURIComponent(p.slug) + '" aria-label="' + p.nom + '">' +
-        '<img src="' + p.photo + '-800.jpg" srcset="' + p.photo + '-480.jpg 480w, ' + p.photo + '-800.jpg 800w, ' + p.photo + '-1280.jpg 1280w" ' +
+      '<a class="pcard-media" href="produit.html?p=' + encodeURIComponent(p.slug) + '" aria-label="' + esc(p.nom) + '">' +
+        '<img src="' + esc(p.photo) + '-800.jpg" srcset="' + esc(p.photo) + '-480.jpg 480w, ' + esc(p.photo) + '-800.jpg 800w, ' + esc(p.photo) + '-1280.jpg 1280w" ' +
         'sizes="(max-width:640px) 90vw, (max-width:1100px) 45vw, 300px" alt="" width="800" height="450" loading="lazy" decoding="async">' +
-        '<span class="pcard-fam">' + fam.court + '</span>' +
+        '<span class="pcard-fam">' + esc(fam.court) + '</span>' +
       '</a>' +
       '<div class="pcard-body">' +
-        '<p class="pcard-marque">' + p.marque + ' · ' + p.finition + '</p>' +
-        '<h2 class="pcard-nom"><a href="produit.html?p=' + encodeURIComponent(p.slug) + '">' + p.nom + '</a></h2>' +
-        '<p class="pcard-desc">' + p.aspect + (p.rendement && p.rendement !== "—" ? " · " + p.rendement : "") + '</p>' +
+        '<p class="pcard-marque">' + esc(p.marque) + ' · ' + esc(p.finition) + '</p>' +
+        '<h2 class="pcard-nom"><a href="produit.html?p=' + encodeURIComponent(p.slug) + '">' + esc(p.nom) + '</a></h2>' +
+        '<p class="pcard-desc">' + esc(p.aspect) + (p.rendement && p.rendement !== "—" ? " · " + esc(p.rendement) : "") + '</p>' +
         '<div class="pcard-foot">' +
           '<p class="pcard-prix">' +
             (multi ? '<span class="pcard-des">dès</span> ' : '') +
             euros(prix) +
             '<span class="pcard-ttc">TTC</span>' +
           '</p>' +
-          '<button type="button" class="pcard-add" data-ajouter="' + p.ref + '"' +
-            (multi ? '' : ' data-vol="' + p.condos[0].vol + '"') + '>' +
+          '<button type="button" class="pcard-add" data-ajouter="' + esc(p.ref) + '"' +
+            (multi ? '' : ' data-vol="' + esc(p.condos[0].vol) + '"') + '>' +
             (multi ? 'Choisir' : 'Ajouter') +
           '</button>' +
         '</div>' +
@@ -142,7 +151,7 @@
     var f = p.get("famille") || "";
     if (f && !window.CATALOGUE.famille(f)) { f = ""; }
     etat.famille = f;
-    etat.q = p.get("q") || "";
+    etat.q = (p.get("q") || "").slice(0, 80);
     document.querySelectorAll(".chip[data-famille]").forEach(function (b) {
       b.classList.toggle("is-on", b.getAttribute("data-famille") === f);
     });
@@ -165,7 +174,7 @@
     q.addEventListener("input", function () {
       if (t) { clearTimeout(t); }
       t = setTimeout(function () {
-        etat.q = q.value.trim();
+        etat.q = q.value.trim().slice(0, 80);
         rend(); pousseUrl();
       }, 180);
     });

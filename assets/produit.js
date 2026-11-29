@@ -14,6 +14,14 @@
 
   function euros(n) { return window.PANIER.euros(n); }
 
+  /* Les champs produit viennent de produits-data.js. Un guillemet oublie
+     dans une fiche casserait la page : on echappe avant de composer le HTML. */
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "": "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
   function el(id) { return document.getElementById(id); }
 
   function setTexte(id, v) { var e = el(id); if (e) { e.textContent = v; } }
@@ -30,7 +38,7 @@
       b.setAttribute("role", "radio");
       b.setAttribute("aria-checked", i === choisi ? "true" : "false");
       b.innerHTML =
-        '<span class="condo-vol">' + c.vol + '</span>' +
+        '<span class="condo-vol">' + esc(c.vol) + '</span>' +
         '<span class="condo-prix">' + euros(c.prix) + '</span>';
       b.addEventListener("click", function () {
         choisi = i;
@@ -94,11 +102,11 @@
     a.className = "pcard pcard--mini";
     a.innerHTML =
       '<a class="pcard-media" href="produit.html?p=' + encodeURIComponent(q.slug) + '">' +
-        '<img src="' + q.photo + '-480.jpg" alt="" width="480" height="270" loading="lazy" decoding="async">' +
+        '<img src="' + esc(q.photo) + '-480.jpg" alt="" width="480" height="270" loading="lazy" decoding="async">' +
       '</a>' +
       '<div class="pcard-body">' +
-        '<p class="pcard-marque">' + q.marque + ' · ' + q.finition + '</p>' +
-        '<h3 class="pcard-nom"><a href="produit.html?p=' + encodeURIComponent(q.slug) + '">' + q.nom + '</a></h3>' +
+        '<p class="pcard-marque">' + esc(q.marque) + ' · ' + esc(q.finition) + '</p>' +
+        '<h3 class="pcard-nom"><a href="produit.html?p=' + encodeURIComponent(q.slug) + '">' + esc(q.nom) + '</a></h3>' +
         '<p class="pcard-prix">' + euros(window.CATALOGUE.prixMin(q)) + '<span class="pcard-ttc">TTC</span></p>' +
       '</div>';
     return a;
@@ -192,7 +200,7 @@
       if (window.PANIER.ajouter(p.ref, c.vol, q)) {
         window.PANIER.toast({
           titre: "Ajouté au panier",
-          detail: q + " × " + p.nom + " · " + c.vol
+          detail: q + " × " + esc(p.nom) + " · " + c.vol
         });
       }
     });
@@ -239,7 +247,7 @@
     choisi = 0;
 
     /* En-tête de page */
-    document.title = p.nom + " — " + p.marque + " · Zolpan Tarbes";
+    document.title = p.nom + " — " + esc(p.marque) + " · Zolpan Tarbes";
     var d = document.querySelector('meta[name="description"]');
     if (d) { d.setAttribute("content", p.desc.slice(0, 158)); }
     var ogt = document.querySelector('meta[property="og:title"]');

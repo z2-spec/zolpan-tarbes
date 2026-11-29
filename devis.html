@@ -308,21 +308,21 @@
           <div class="devis-row">
             <div class="field">
               <label for="f-nom">Nom et prénom <span aria-hidden="true">*</span></label>
-              <input id="f-nom" name="nom" type="text" autocomplete="name" required
+              <input id="f-nom" name="nom" type="text" autocomplete="name" required maxlength="80"
                      aria-describedby="e-nom">
               <p class="field-error" id="e-nom" hidden>Indiquez votre nom.</p>
             </div>
 
             <div class="field">
               <label for="f-societe">Société <span class="opt">(facultatif)</span></label>
-              <input id="f-societe" name="societe" type="text" autocomplete="organization">
+              <input id="f-societe" name="societe" type="text" autocomplete="organization" maxlength="80">
             </div>
           </div>
 
           <div class="devis-row">
             <div class="field">
               <label for="f-tel">Téléphone <span aria-hidden="true">*</span></label>
-              <input id="f-tel" name="tel" type="tel" inputmode="tel" autocomplete="tel"
+              <input id="f-tel" name="tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20"
                      required placeholder="05 62 00 00 00" aria-describedby="e-tel h-tel">
               <p class="field-error" id="e-tel" hidden>Un numéro est nécessaire pour vous rappeler.</p>
               <p class="field-hint" id="h-tel">C'est par téléphone que le magasin répond le plus vite.</p>
@@ -330,7 +330,7 @@
 
             <div class="field">
               <label for="f-email">E-mail <span class="opt">(facultatif)</span></label>
-              <input id="f-email" name="email" type="email" autocomplete="email"
+              <input id="f-email" name="email" type="email" autocomplete="email" maxlength="120"
                      aria-describedby="e-email">
               <p class="field-error" id="e-email" hidden>Cette adresse e-mail semble incomplète.</p>
             </div>
@@ -361,7 +361,7 @@
           <div class="devis-row">
             <div class="field">
               <label for="f-teinte">Teinte ou référence <span class="opt">(facultatif)</span></label>
-              <input id="f-teinte" name="teinte" type="text" placeholder="RAL 9010, Zolpachrom…">
+              <input id="f-teinte" name="teinte" type="text" maxlength="60" placeholder="RAL 9010, Zolpachrom…">
             </div>
 
             <div class="field">

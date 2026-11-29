@@ -604,10 +604,10 @@
     els.launch.focus();
   }
 
-  function bubble(text, who) {
+  function bubble(text, who, brut) {
     var div = document.createElement("div");
     div.className = "asg-msg asg-msg--" + who;
-    div.innerHTML = text;
+    if (brut) { div.textContent = text; } else { div.innerHTML = text; }
     els.log.appendChild(div);
     els.log.scrollTop = els.log.scrollHeight;
     return div;
@@ -642,7 +642,7 @@
   function ask(text) {
     var q = String(text || "").trim();
     if (!q) return;
-    bubble(q.replace(/[<>&]/g, ""), "user");
+    bubble(q, "user", true);
     var res = answer(q);
     bubble(res.text, "bot");
     chips(res.chips);

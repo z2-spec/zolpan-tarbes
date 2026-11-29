@@ -43,7 +43,15 @@
 
   var CLE_REF = "zolpan-reference-v1";
 
+  /* La reference voyage dans l'URL du prestataire : elle ne doit contenir que
+     ce qu'on y a mis. sessionStorage est lisible et ecrivable par n'importe
+     quel script de la page, donc une valeur gardee la est revalidee avant
+     usage : une chaine piegee ne doit pas atteindre la passerelle.
+     Forme attendue : ZP-AAMMJJ-NNNN. */
+  var FORME_REF = /^ZP-\d{6}-\d{4}$/;
+
   function euros(n) {
+    if (typeof n !== "number" || !isFinite(n)) { n = 0; }
     return (Math.round(n * 100) / 100).toFixed(2).replace(".", ",") + " €";
   }
 
@@ -53,7 +61,7 @@
   function reference() {
     var garde = "";
     try { garde = window.sessionStorage.getItem(CLE_REF) || ""; } catch (e) { garde = ""; }
-    if (garde) { return garde; }
+    if (FORME_REF.test(garde)) { return garde; }
 
     var d = new Date();
     var an = String(d.getFullYear()).slice(2);
@@ -70,17 +78,28 @@
     catch (e) { return PASSERELLE.retour; }
   }
 
+  /* Seule une URL absolue https sort d'ici. Une passerelle collee de travers
+     (http, javascript:, data:) ne doit jamais devenir la cible d'un clic. */
+  function passerelleSure(u) {
+    var v = String(u == null ? "" : u).trim();
+    if (!/^https:\/\/[^\s"'<>]+$/i.test(v)) { return ""; }
+    return v;
+  }
+
   function lien(montant, ref) {
-    if (!PASSERELLE.url) { return ""; }
-    var m = Math.round(montant * 100) / 100;
+    var base = passerelleSure(PASSERELLE.url);
+    if (!base) { return ""; }
+    var m = Number(montant);
+    if (!isFinite(m) || m <= 0) { return ""; }
+    m = Math.round(m * 100) / 100;
     var valeurs = {
       montant: m.toFixed(2),
       montant_cents: String(Math.round(m * 100)),
       montant_virgule: euros(m).replace(" €", ""),
-      reference: ref || reference(),
+      reference: encodeURIComponent(ref && FORME_REF.test(ref) ? ref : reference()),
       retour: encodeURIComponent(retourAbsolu())
     };
-    return PASSERELLE.url.replace(/\{(montant_cents|montant_virgule|montant|reference|retour)\}/g,
+    return base.replace(/\{(montant_cents|montant_virgule|montant|reference|retour)\}/g,
       function (tout, cle) {
         return Object.prototype.hasOwnProperty.call(valeurs, cle) ? valeurs[cle] : tout;
       });
@@ -88,7 +107,7 @@
 
   window.PAIEMENT = {
     config: PASSERELLE,
-    actif: function () { return !!PASSERELLE.url; },
+    actif: function () { return !!passerelleSure(PASSERELLE.url); },
     prestataire: function () { return PASSERELLE.prestataire || "carte bancaire"; },
     reference: reference,
     lien: lien,

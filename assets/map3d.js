@@ -80,6 +80,22 @@
     });
   }
 
+  /* Une URL de fiche officielle vient du jeu de donnees. Elle est tout de meme
+     verifiee avant d'entrer dans un href : seules http et https passent, tout
+     le reste ressort vide et le lien n'est pas rendu. Un "javascript:" oublie
+     dans le JSON ne doit pas devenir un lien cliquable. */
+  function lienExterne(u) {
+    var v = String(u == null ? "" : u).trim();
+    if (!/^https?:\/\/[^\s"'<>]+$/i.test(v)) { return ""; }
+    return escapeHtml(v);
+  }
+
+  /* Une coordonnee doit etre un nombre fini : elle finit dans une URL Google. */
+  function coord(n) {
+    var v = typeof n === "number" ? n : parseFloat(n);
+    return isFinite(v) && Math.abs(v) <= 180 ? String(v) : "0";
+  }
+
   /* ---------- etat -------------------------------------------------------- */
   var view = { cx: 0, cy: 0, z: 6, tilt: 0 };
   var layer = "plan";
@@ -557,12 +573,12 @@
         '<p class="m3d-card-addr">' + escapeHtml(s.a) + "</p>" +
         (s.p ? '<a class="m3d-card-tel" href="' + telHref + '">' + escapeHtml(s.p) + "</a>" : "") +
         '<div class="m3d-card-actions">' +
-          '<a class="btn" href="https://earth.google.com/web/@' + s.la + "," + s.ln +
+          '<a class="btn" href="https://earth.google.com/web/@' + coord(s.la) + "," + coord(s.ln) +
             ',0a,1200d,35y,0h,0t,0r" target="_blank" rel="noopener">Google Earth</a>' +
           '<a class="btn btn--outline" href="https://www.google.com/maps/dir/?api=1&destination=' +
-            s.la + "," + s.ln + '" target="_blank" rel="noopener">Itin&eacute;raire</a>' +
+            coord(s.la) + "," + coord(s.ln) + '" target="_blank" rel="noopener">Itin&eacute;raire</a>' +
         "</div>" +
-        (s.u ? '<a class="m3d-card-link" href="' + s.u + '" target="_blank" rel="noopener">Fiche officielle sur zolpan.fr</a>' : "") +
+        (lienExterne(s.u) ? '<a class="m3d-card-link" href="' + lienExterne(s.u) + '" target="_blank" rel="noopener">Fiche officielle sur zolpan.fr</a>' : "") +
       "</div>";
 
     el.card.hidden = false;
@@ -671,7 +687,7 @@
   /* Filtre d'enseigne et recherche se composent : le compteur annonce ce qui
      reste visible sur le total de l'enseigne choisie, pas sur les 283. */
   function applyFilters() {
-    var terms = el.search ? normalize(el.search.value).split(" ").filter(Boolean) : [];
+    var terms = el.search ? normalize(el.search.value.slice(0, 80)).split(" ").filter(Boolean) : [];
     var shown = 0;
 
     for (var i = 0; i < listItems.length; i++) {

@@ -134,7 +134,7 @@
     }
 
     function apply() {
-      var q = norm(input.value);
+      var q = norm(input.value).slice(0, 80);
       var terms = q ? q.split(" ").filter(Boolean) : [];
       var shown = 0;
 

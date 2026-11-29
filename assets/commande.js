@@ -63,7 +63,7 @@
         '</div>' +
         '<div class="cline-qte">' +
           '<button type="button" class="cline-step" data-step="-1" aria-label="Diminuer la quantité">−</button>' +
-          '<input type="number" class="cline-input" value="' + l.qte + '" min="1" max="99" step="1" aria-label="Quantité pour ' + esc(l.p.nom) + '">' +
+          '<input type="number" class="cline-input" value="' + esc(l.qte) + '" min="1" max="99" step="1" aria-label="Quantité pour ' + esc(l.p.nom) + '">' +
           '<button type="button" class="cline-step" data-step="1" aria-label="Augmenter la quantité">+</button>' +
         '</div>' +
         '<p class="cline-total">' + euros(l.prix * l.qte) + '</p>' +
@@ -236,7 +236,7 @@
 
   function recapHtml(articles, ttc, d) {
     var rows = articles.map(function (a) {
-      return '<li><span>' + a.qte + ' × ' + esc(a.nom) + ' <em>(' + esc(a.vol) + ')</em></span>' +
+      return '<li><span>' + esc(a.qte) + ' × ' + esc(a.nom) + ' <em>(' + esc(a.vol) + ')</em></span>' +
              '<strong>' + euros(a.total) + '</strong></li>';
     }).join("");
     return '<ul class="ok-lignes">' + rows + '</ul>' +
@@ -247,19 +247,32 @@
 
   /* ------------------------------------------------------------------ Envoi */
 
+  /* Les <select> du formulaire sont fixes : seule une de ces valeurs doit
+     ressortir. Un DOM modifie ne doit pas pouvoir y glisser autre chose. */
+  var RETRAITS = { aujourdhui: 1, demain: 1, semaine: 1, appel: 1 };
+
+  /* Plafond dur de lecture. Il est volontairement plus haut que la limite
+     affichee a l'utilisateur : valide() doit encore pouvoir dire « trop long »
+     plutot que de tronquer en silence, mais rien de pathologique ne doit
+     remonter jusqu'au brouillon, au recapitulatif ou au POST. */
+  function champ(d, nom, max) {
+    return String(d.get(nom) || "").trim().slice(0, max);
+  }
+
   function litForm() {
     var f = el("cart-form");
     var d = new FormData(f);
+    var retrait = String(d.get("retrait") || "");
     return {
-      nom: String(d.get("nom") || "").trim(),
-      tel: String(d.get("tel") || "").trim(),
-      email: String(d.get("email") || "").trim(),
-      retrait: String(d.get("retrait") || ""),
-      note: String(d.get("note") || "").trim(),
+      nom: champ(d, "nom", 200),
+      tel: champ(d, "tel", 40),
+      email: champ(d, "email", 300),
+      retrait: RETRAITS[retrait] ? retrait : "aujourdhui",
+      note: champ(d, "note", 4000),
       reglement: modeReglement(),
       consent: d.get("consent") === "on",
       /* Pot de miel : un humain ne le voit pas, donc ne le remplit jamais. */
-      siteweb: String(d.get("_hp") || "").trim()
+      siteweb: champ(d, "_hp", 200)
     };
   }
 
@@ -342,10 +355,53 @@
     } catch (e) { /* mode prive : le retour de paiement perdra le recap */ }
   }
 
+  /* Le brouillon relu apres un retour de paiement vient de localStorage : il
+     est traite comme une donnee hostile. Chaque champ est ramene a son type et
+     a sa longueur avant d'atteindre l'affichage ; un brouillon qui ne s'y plie
+     pas est ignore, et l'affichage retombe sur le panier courant. */
+  function texteCourt(v, max) {
+    if (typeof v === "number" && isFinite(v)) { v = String(v); }
+    if (typeof v !== "string") { return ""; }
+    return v.slice(0, max);
+  }
+
+  function nombreFini(v) {
+    var n = typeof v === "number" ? v : parseFloat(v);
+    return isFinite(n) && n >= 0 ? n : 0;
+  }
+
   function litBrouillon() {
     try {
       var brut = window.localStorage.getItem(CLE_BROUILLON);
-      return brut ? JSON.parse(brut) : null;
+      if (!brut) { return null; }
+      var b = JSON.parse(brut);
+      if (!b || typeof b !== "object") { return null; }
+      if (!Array.isArray(b.articles) || b.articles.length === 0) { return null; }
+      if (b.articles.length > 200) { return null; }
+
+      var articles = [];
+      for (var i = 0; i < b.articles.length; i++) {
+        var a = b.articles[i];
+        if (!a || typeof a !== "object") { continue; }
+        articles.push({
+          produit: texteCourt(a.produit, 160),
+          conditionnement: texteCourt(a.conditionnement, 32),
+          quantite: Math.min(99, Math.floor(nombreFini(a.quantite))),
+          total_ttc: nombreFini(a.total_ttc)
+        });
+      }
+      if (!articles.length) { return null; }
+
+      var c = b.client && typeof b.client === "object" ? b.client : {};
+      return {
+        articles: articles,
+        total_ttc: nombreFini(b.total_ttc),
+        client: {
+          nom: texteCourt(c.nom, 80),
+          telephone: texteCourt(c.telephone, 24),
+          email: texteCourt(c.email, 120)
+        }
+      };
     } catch (e) { return null; }
   }
 
@@ -471,6 +527,14 @@
     if (d.reglement === "carte" && carteDisponible()) {
       var ref = window.PAIEMENT.reference();
       var url = window.PAIEMENT.lien(ttc, ref);
+      /* lien() refuse tout ce qui n'est pas https avec un montant > 0. S'il
+         ressort vide, on ne navigue pas vers une adresse vide : on le dit. */
+      if (!url) {
+        envoiEnCours = false;
+        erreur("Le lien de paiement n'est pas disponible pour ce montant. " +
+          "Choisissez le r\u00e8glement au comptoir, ou appelez le 05 62 51 80 80.");
+        return;
+      }
       gardeBrouillon(d, ref);
 
       if (!endpoint) {

@@ -23,12 +23,49 @@
 
   var CLE = "zolpan-panier-v1";
 
+  /* Le contenu de localStorage n'est pas une donnee de confiance : n'importe
+     qui ouvre la console peut y ecrire ce qu'il veut, et un site tiers ne peut
+     pas y toucher mais une extension de navigateur si. Chaque ligne est donc
+     ramenee a sa forme attendue avant d'entrer dans le panier : ref et vol en
+     chaine courte, qte en entier de 1 a 99. Une ligne qui ne s'y plie pas est
+     jetee — elle ne casse pas la page et ne peut rien injecter. */
+  var REF_MAX = 64;
+  var VOL_MAX = 32;
+
+  function entierQte(v) {
+    var n = typeof v === "number" ? v : parseInt(v, 10);
+    if (!isFinite(n)) { return 0; }
+    n = Math.floor(n);
+    if (n < 1) { return 0; }
+    return n > 99 ? 99 : n;
+  }
+
+  function chaineCourte(v, max) {
+    return typeof v === "string" && v.length > 0 && v.length <= max ? v : null;
+  }
+
   function litStockage() {
     try {
       var brut = window.localStorage.getItem(CLE);
       if (!brut) { return []; }
       var v = JSON.parse(brut);
-      return Array.isArray(v) ? v : [];
+      if (!Array.isArray(v)) { return []; }
+
+      var out = [];
+      var vus = {};
+      for (var i = 0; i < v.length && out.length < 200; i++) {
+        var l = v[i];
+        if (!l || typeof l !== "object") { continue; }
+        var ref = chaineCourte(l.ref, REF_MAX);
+        var vol = chaineCourte(l.vol, VOL_MAX);
+        var qte = entierQte(l.qte);
+        if (!ref || !vol || !qte) { continue; }
+        var cle = ref + "\u0000" + vol;
+        if (vus[cle]) { continue; }
+        vus[cle] = true;
+        out.push({ ref: ref, vol: vol, qte: qte });
+      }
+      return out;
     } catch (e) {
       return [];
     }
@@ -57,7 +94,13 @@
         if (p.condos[j].vol === l.vol) { c = p.condos[j]; break; }
       }
       if (!c) { continue; }
-      out.push({ ref: p.ref, vol: c.vol, qte: l.qte, p: p, prix: c.prix });
+      /* Deuxieme verrou : enrichit() peut recevoir une liste qui n'a pas
+         traverse litStockage(). La quantite ressort toujours entiere et
+         bornee, le prix toujours celui du catalogue - jamais celui du
+         stockage. */
+      var q = entierQte(l.qte);
+      if (!q) { continue; }
+      out.push({ ref: p.ref, vol: c.vol, qte: q, p: p, prix: c.prix });
     }
     return out;
   }
@@ -74,7 +117,9 @@
     lire: function () { return enrichit(litStockage()); },
 
     nb: function () {
-      return litStockage().reduce(function (s, l) { return s + l.qte; }, 0);
+      /* On compte ce que le panier affiche vraiment : une ligne dont la
+         reference n'existe plus au catalogue ne doit pas gonfler le badge. */
+      return this.lire().reduce(function (s, l) { return s + l.qte; }, 0);
     },
 
     total: function () {
@@ -139,6 +184,10 @@
   /* --------------------------------------------------------------- Affichage */
 
   function euros(n) {
+    /* Un montant non fini (NaN, Infinity) afficherait "NaN" ou casse toFixed.
+       Le panier ne devrait jamais en produire, mais l'affichage ne doit pas
+       dependre de cette promesse. */
+    if (typeof n !== "number" || !isFinite(n)) { n = 0; }
     return n.toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " €";
   }
   PANIER.euros = euros;
@@ -217,7 +266,7 @@
         '<img src="' + esc(l.p.photo) + '-480.jpg" alt="" width="480" height="270" loading="lazy" decoding="async">' +
         '<span class="mini-ligne-txt">' +
           '<strong>' + esc(l.p.nom) + '</strong>' +
-          '<span>' + l.qte + ' × ' + esc(l.vol) + '</span>' +
+          '<span>' + esc(l.qte) + ' × ' + esc(l.vol) + '</span>' +
         '</span>' +
         '<em>' + euros(l.prix * l.qte) + '</em>' +
       '</li>';

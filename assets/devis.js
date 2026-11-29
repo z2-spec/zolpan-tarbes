@@ -42,6 +42,13 @@
 
   function norm(s) { return String(s == null ? "" : s).trim(); }
 
+  /* Plafond dur sur chaque champ. maxlength est une indication du navigateur :
+     une extension, un script collé dans la console ou un DOM modifié la
+     contournent. Le plafond est donc appliqué à la lecture, pas seulement au
+     balisage, sinon un champ peut porter des mégaoctets jusqu'au récapitulatif
+     et jusqu'au POST. */
+  function borne(v, max) { return norm(v).slice(0, max); }
+
   /* Un numero francais : 10 chiffres, separateurs libres, +33 accepte. */
   function telOk(v) {
     var d = norm(v).replace(/[^\d+]/g, "");
@@ -189,15 +196,15 @@
 
   function readForm(form) {
     return {
-      nom: norm(form.elements.nom.value),
-      societe: norm(form.elements.societe.value),
-      tel: norm(form.elements.tel.value),
-      email: norm(form.elements.email.value),
-      projet: norm(form.elements.projet.value),
-      teinte: norm(form.elements.teinte.value),
-      surface: norm(form.elements.surface.value),
-      delai: norm(form.elements.delai.value),
-      message: norm(form.elements.message.value)
+      nom: borne(form.elements.nom.value, 80),
+      societe: borne(form.elements.societe.value, 80),
+      tel: borne(form.elements.tel.value, 20),
+      email: borne(form.elements.email.value, 120),
+      projet: borne(form.elements.projet.value, 20),
+      teinte: borne(form.elements.teinte.value, 60),
+      surface: borne(form.elements.surface.value, 6),
+      delai: borne(form.elements.delai.value, 30),
+      message: borne(form.elements.message.value, 2000)
     };
   }
 
@@ -213,6 +220,15 @@
       message: "message"
     };
 
+    /* Le pré-remplissage vient de l'URL : n'importe qui peut fabriquer un lien
+       avec un ?q= de plusieurs mégaoctets. Chaque champ reçoit son plafond, le
+       même qu'à la lecture, pour qu'un lien hostile ne puisse pas noyer la page
+       ni le formulaire. */
+    var PLAFOND = {
+      nom: 80, societe: 80, tel: 20, email: 120,
+      teinte: 60, surface: 6, delai: 30, message: 2000
+    };
+
     Object.keys(map).forEach(function (key) {
       var value = params.get(key);
       if (!value) return;
@@ -223,7 +239,7 @@
         return;
       }
       if (input.value) return;
-      input.value = value;
+      input.value = value.slice(0, PLAFOND[map[key]] || 120);
     });
   }
 

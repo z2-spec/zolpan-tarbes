@@ -198,6 +198,105 @@ if (Test-Path $securiteTxt) {
   if (-not $texte.Contains("Expires:")) { [void]$avertissements.Add(".well-known/security.txt : pas de ligne Expires") }
 }
 
+# ------------------------------------------------- durcissement par surface --
+# Chaque invariant protege une surface precise. Verifie par motif : si un
+# garde-fou disparait au detour d'un refactor, la poussee echoue au lieu de
+# laisser la porte ouverte en silence.
+
+$invariants = @(
+  # panier : le stockage local est une entree hostile
+  @{ fichier = "assets/panier.js";    motif = 'function entierQte';      libelle = "panier.js : sanitiseur de quantite absent" },
+  @{ fichier = "assets/panier.js";    motif = 'function chaineCourte';   libelle = "panier.js : validateur de chaine absent" },
+  @{ fichier = "assets/panier.js";    motif = 'isFinite\(n\)';           libelle = "panier.js : euros() sans garde sur les montants non finis" },
+  # commande : brouillon de paiement relu comme une donnee hostile
+  @{ fichier = "assets/commande.js";  motif = 'function litBrouillon';   libelle = "commande.js : lecture du brouillon absente" },
+  @{ fichier = "assets/commande.js";  motif = 'function texteCourt';     libelle = "commande.js : plafond de champ absent" },
+  @{ fichier = "assets/commande.js";  motif = 'function nombreFini';     libelle = "commande.js : garde numerique absent" },
+  @{ fichier = "assets/commande.js";  motif = 'var RETRAITS';            libelle = "commande.js : liste blanche de retrait absente" },
+  # paiement : reference et passerelle verifiees avant usage
+  @{ fichier = "assets/paiement.js";  motif = 'FORME_REF';               libelle = "paiement.js : forme de reference non verifiee" },
+  @{ fichier = "assets/paiement.js";  motif = 'function passerelleSure'; libelle = "paiement.js : schema de passerelle non verifie" },
+  # carte : URL externes et coordonnees bornees
+  @{ fichier = "assets/map3d.js";     motif = 'function lienExterne';    libelle = "map3d.js : filtre d'URL externe absent" },
+  @{ fichier = "assets/map3d.js";     motif = 'function coord';          libelle = "map3d.js : bornage des coordonnees absent" },
+  # assistant : le texte saisi n'est jamais du HTML
+  @{ fichier = "assets/assistant.js"; motif = 'function bubble\(text, who, brut\)'; libelle = "assistant.js : mode texte brut absent" },
+  @{ fichier = "assets/assistant.js"; motif = 'bubble\(q, "user", true\)';          libelle = "assistant.js : question utilisateur rendue en HTML" },
+  # devis : plafond a la lecture, pas seulement au balisage
+  @{ fichier = "assets/devis.js";     motif = 'function borne';          libelle = "devis.js : plafond de champ absent" },
+  @{ fichier = "assets/devis.js";     motif = 'var PLAFOND';             libelle = "devis.js : plafond de pre-remplissage absent" }
+)
+
+foreach ($inv in $invariants) {
+  $chemin = Join-Path $racine $inv.fichier
+  if (-not (Test-Path $chemin)) {
+    [void]$erreurs.Add($inv.fichier + " : fichier absent")
+    continue
+  }
+  if (-not [regex]::IsMatch((Lire $chemin), $inv.motif)) { [void]$erreurs.Add($inv.libelle) }
+}
+
+# --- aucune quantite brute dans un gabarit HTML : elle passe par esc() -------
+# Seules les lignes qui ouvrent reellement une balise sont visees : le
+# recapitulatif texte (recapTexte) n'est pas du HTML et n'a pas a etre echappe.
+foreach ($js in (Get-ChildItem (Join-Path $racine "assets") -Filter *.js -File)) {
+  $lignes = [System.IO.File]::ReadAllLines($js.FullName, $utf8)
+  for ($n = 0; $n -lt $lignes.Count; $n++) {
+    $ligne = $lignes[$n]
+    if ($ligne -notmatch '<[a-zA-Z]') { continue }
+    foreach ($motif in @('\+\s*l\.qte\s*\+', '\+\s*a\.qte\s*\+')) {
+      if ([regex]::IsMatch($ligne, $motif)) {
+        [void]$erreurs.Add((Split-Path -Leaf $js.FullName) + " ligne " + ($n + 1) + " : quantite non echappee dans un gabarit HTML")
+      }
+    }
+  }
+}
+
+# --- aucun champ de saisie sans plafond -------------------------------------
+$typesSansTexte = @('checkbox','radio','hidden','submit','reset','button','number','range','color','date','file','image')
+foreach ($page in $pages) {
+  $texte = Lire $page.FullName
+  foreach ($m in [regex]::Matches($texte, '<input\b[^>]*>')) {
+    $tag = $m.Value
+    $type = ""
+    $tm = [regex]::Match($tag, 'type="([^"]*)"')
+    if ($tm.Success) { $type = $tm.Groups[1].Value }
+    if ($typesSansTexte -contains $type) { continue }
+    if ($tag -match 'name="_hp"') { continue }
+    if ($tag -notmatch 'maxlength=') {
+      [void]$erreurs.Add($page.Name + " : champ de saisie sans maxlength")
+    }
+  }
+  foreach ($m in [regex]::Matches($texte, '<textarea\b[^>]*>')) {
+    if ($m.Value -notmatch 'maxlength=') {
+      [void]$erreurs.Add($page.Name + " : textarea sans maxlength")
+    }
+  }
+}
+
+# --- donnees produit : ni balisage ni schema actif ---------------------------
+$donnees = Join-Path $racine "assets\produits-data.js"
+if (Test-Path $donnees) {
+  $texte = Lire $donnees
+  foreach ($motif in @('<script', '<iframe', '<svg', 'javascript:', 'onerror=', 'onload=', 'onclick=')) {
+    if ($texte.Contains($motif)) {
+      [void]$erreurs.Add("produits-data.js : balisage ou gestionnaire actif dans les donnees (" + $motif + ")")
+    }
+  }
+}
+
+# --- robots.txt : la surface technique reste hors index ----------------------
+$robots = Join-Path $racine "robots.txt"
+if (Test-Path $robots) {
+  $texte = Lire $robots
+  if (-not $texte.Contains("Sitemap:")) { [void]$erreurs.Add("robots.txt : ligne Sitemap absente") }
+  foreach ($chemin in @("/functions/", "/_headers")) {
+    if (-not $texte.Contains($chemin)) {
+      [void]$avertissements.Add("robots.txt : " + $chemin + " n'est pas exclu de l'index")
+    }
+  }
+}
+
 # ------------------------------------------------------------------ sortie --
 foreach ($a in $avertissements) { Write-Host ("  avertissement  " + $a) }
 

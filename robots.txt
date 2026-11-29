@@ -1,4 +1,12 @@
 User-agent: *
 Allow: /
 
+# Fichiers de deploiement : aucun contenu a indexer.
+Disallow: /_headers
+Disallow: /_routes.json
+Disallow: /wrangler.toml
+Disallow: /functions/
+Disallow: /.github/
+Disallow: /outils/
+
 Sitemap: https://z2-spec.github.io/zolpan-tarbes/sitemap.xml
