@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-qOhFsq0QMV2REqNwk5hGH5bZE9SkX6gt6yeyKdYPv+U='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: https://data.geopf.fr; connect-src 'self'; frame-src 'none'; form-action 'self'; manifest-src 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Demande de devis — Zolpan Tarbes, Chemin de Cognac</title>
 <meta name="description" content="Demandez un devis peinture au magasin Zolpan de Tarbes : peinture intérieure, façade, revêtement de sol, bois et métal, conseil couleur. Réponse par téléphone au 05 62 51 80 80.">
 <meta name="robots" content="index, follow">
@@ -378,7 +380,7 @@
 
           <div class="field">
             <label for="f-message">Votre demande <span aria-hidden="true">*</span></label>
-            <textarea id="f-message" name="message" required
+            <textarea id="f-message" name="message" required maxlength="2000"
                       placeholder="Ex. : repeindre un séjour de 35 m² en mat, murs et plafond, deux couches sur un ancien papier peint."
                       aria-describedby="e-message h-message"></textarea>
             <p class="field-error" id="e-message" hidden>Décrivez la demande en une phrase au moins.</p>

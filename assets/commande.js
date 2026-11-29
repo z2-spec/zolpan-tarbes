@@ -22,6 +22,12 @@
   var TVA = 0.20;
   var CLE_BROUILLON = "zolpan-commande-v1";
   var lignes = [];
+  /* Horodatage du chargement : un formulaire rempli en moins de 2,5 s n'a pas
+     ete rempli par un humain. */
+  var ouvertureForm = Date.now();
+  /* Verrou de soumission : deux clics rapides ne doivent pas produire deux
+     demandes. */
+  var envoiEnCours = false;
 
   function el(id) { return document.getElementById(id); }
   function euros(n) { return window.PANIER.euros(n); }
@@ -251,7 +257,9 @@
       retrait: String(d.get("retrait") || ""),
       note: String(d.get("note") || "").trim(),
       reglement: modeReglement(),
-      consent: d.get("consent") === "on"
+      consent: d.get("consent") === "on",
+      /* Pot de miel : un humain ne le voit pas, donc ne le remplit jamais. */
+      siteweb: String(d.get("_hp") || "").trim()
     };
   }
 
@@ -270,10 +278,22 @@
   }
 
   function valide(d) {
+    /* Anti-robot : champ piege rempli, ou formulaire soumis plus vite qu'un
+       humain ne peut le remplir. On refuse sans dire pourquoi — un message
+       explicite aiderait un script a s'adapter. */
+    if (d.siteweb) { return "La demande n'a pas pu être envoyée. Appelez le 05 62 51 80 80."; }
+    if (Date.now() - ouvertureForm < 2500) {
+      return "Patientez une seconde, puis renvoyez : la page vient de s'ouvrir.";
+    }
+
     if (!d.nom || d.nom.length < 2) { return "Indiquez un nom, même un prénom suffit."; }
+    if (d.nom.length > 80) { return "Le nom est trop long (80 caractères maximum)."; }
     var chiffres = d.tel.replace(/\D/g, "");
     if (chiffres.length < 9) { return "Le téléphone doit comporter au moins 9 chiffres — c'est par là qu'on vous rappelle."; }
+    if (chiffres.length > 15) { return "Le téléphone comporte trop de chiffres."; }
+    if (d.email.length > 120) { return "L'e-mail est trop long (120 caractères maximum)."; }
     if (d.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email)) { return "L'e-mail ne semble pas valide. Laissez-le vide si vous préférez."; }
+    if (d.note.length > 600) { return "Le message est trop long (600 caractères maximum)."; }
     if (!d.consent) { return "Cochez la case d'accord pour que le magasin puisse traiter la demande."; }
     if (!lignes.length) { return "Le panier est vide."; }
     if (d.reglement === "carte" && !carteDisponible()) {
@@ -433,11 +453,13 @@
 
   function envoyer(e) {
     e.preventDefault();
+    if (envoiEnCours) { return; }
     erreur("");
 
     var d = litForm();
     var pb = valide(d);
     if (pb) { erreur(pb); return; }
+    envoiEnCours = true;
 
     var form = el("cart-form");
     var endpoint = (form.getAttribute("data-endpoint") || "").trim();
@@ -466,6 +488,7 @@
         if (!r.ok) { throw new Error("HTTP " + r.status); }
         window.location.href = url;
       }).catch(function (err) {
+        envoiEnCours = false;
         erreur("La commande n'a pas pu être enregistrée (" + err.message + "). " +
           "Le panier est conservé : réessayez, ou appelez le 05 62 51 80 80.");
         btn.disabled = false;
@@ -494,6 +517,7 @@
       erreur("L'envoi a échoué (" + err.message + "). Le panier est conservé : " +
         "réessayez, ou appelez le 05 62 51 80 80.");
     }).then(function () {
+      envoiEnCours = false;
       btn.disabled = false;
       majCta();
     });

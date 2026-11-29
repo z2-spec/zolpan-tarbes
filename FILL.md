@@ -62,3 +62,20 @@ s'affiche grisé avec la raison écrite : rien ne casse, rien ne fuit.
 - Aucune mesure d'audience, aucun cookie, aucun stockage local.
 - Les seuls tiers contactés sont Google Fonts, IGN Géoplateforme (carte) et
   zolpan.fr (fiches magasins ouvertes dans un nouvel onglet).
+
+## Sécurité — deux gestes si le formulaire reçoit un vrai endpoint
+
+Dès qu'une adresse est collée dans `data-endpoint` (`panier.html`, `devis.html`),
+la Content-Security-Policy bloque l'envoi : elle n'autorise que `'self'`.
+
+1. Relancer la CSP avec l'origine du service :
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File outils\securite.ps1 -Endpoint https://formspree.io
+   ```
+
+2. Ne jamais mettre de clé d'API dans le HTML : tout ce qui est dans le site est
+   public. Ces services s'utilisent par URL d'endpoint, pas par clé secrète.
+
+Le détail complet — CSP, anti-spam, anti-DDoS, migration Cloudflare — est dans
+`SECURITE.md`.

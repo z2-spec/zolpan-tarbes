@@ -1,0 +1,29 @@
+# _headers — en-têtes de sécurité réels.
+#
+# GitHub Pages ne lit pas ce fichier : il sert uniquement si le site est publié
+# sur Cloudflare Pages ou Netlify. Il est conservé ici pour que la migration
+# vers un domaine propre + Cloudflare se fasse sans rien réécrire.
+#
+# Sur GitHub Pages, les mêmes règles vivent en <meta> dans les 14 pages HTML,
+# posées par outils/securite.ps1 — sauf frame-ancestors et HSTS, qu'un <meta>
+# ne peut pas porter.
+
+/*
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-qOhFsq0QMV2REqNwk5hGH5bZE9SkX6gt6yeyKdYPv+U='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: https://data.geopf.fr; connect-src 'self'; frame-src 'none'; form-action 'self'; manifest-src 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=(), usb=(), serial=(), bluetooth=(), midi=(), magnetometer=(), gyroscope=(), accelerometer=(), display-capture=(), interest-cohort=()
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
+  X-Permitted-Cross-Domain-Policies: none
+
+# Les documents ne doivent jamais être mis en cache : un prix corrigé au
+# comptoir doit être visible au rechargement suivant.
+/*.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+# Les assets portent un nom stable : cache long, mais revalidation possible.
+/assets/*
+  Cache-Control: public, max-age=604800

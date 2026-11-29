@@ -19,6 +19,13 @@
      e-mail disparait et seules l'appel et la copie restent. */
   var CONTACT_EMAIL = "";
 
+  /* Horodatage du chargement : un formulaire rempli en moins de 2,5 s n'a pas
+     ete rempli par un humain. */
+  var ouvertureForm = Date.now();
+  /* Verrou de soumission : deux clics rapides ne doivent pas produire deux
+     demandes. */
+  var envoiEnCours = false;
+
   var PROJETS = {
     interieur: "Peinture intérieure",
     facade: "Façade et extérieur",
@@ -119,8 +126,26 @@
   function validate(form) {
     var errors = [];
 
+    /* Anti-robot : pot de miel rempli, ou formulaire soumis plus vite qu'un
+       humain ne peut le remplir. Le refus est muet pour ne pas aider un script
+       a s'adapter. */
+    var piege = form.elements["_hp"];
+    if (piege && norm(piege.value)) {
+      var faux = form.elements.nom;
+      setError(faux, "La demande n'a pas pu être envoyée. Appelez le 05 62 51 80 80.");
+      errors.push(faux);
+      return errors;
+    }
+    if (Date.now() - ouvertureForm < 2500) {
+      var tot = form.elements.nom;
+      setError(tot, "Patientez une seconde, puis renvoyez : la page vient de s'ouvrir.");
+      errors.push(tot);
+      return errors;
+    }
+
     var nom = form.elements.nom;
     if (!norm(nom.value)) { setError(nom, "Indiquez votre nom."); errors.push(nom); }
+    else if (norm(nom.value).length > 80) { setError(nom, "Le nom est trop long (80 caractères maximum)."); errors.push(nom); }
     else clearError(nom);
 
     var tel = form.elements.tel;
@@ -141,6 +166,9 @@
     var message = form.elements.message;
     if (norm(message.value).length < 10) {
       setError(message, "Décrivez la demande en une phrase au moins (10 caractères).");
+      errors.push(message);
+    } else if (norm(message.value).length > 2000) {
+      setError(message, "La description est trop longue (2 000 caractères maximum).");
       errors.push(message);
     } else clearError(message);
 
@@ -216,6 +244,7 @@
 
     form.addEventListener("submit", function (event) {
       event.preventDefault();
+      if (envoiEnCours) { return; }
 
       if (hp && norm(hp.value)) {
         if (status) status.textContent = "Demande enregistrée.";
@@ -232,6 +261,7 @@
         return;
       }
 
+      envoiEnCours = true;
       var data = readForm(form);
       var text = buildRecap(data);
 
@@ -265,6 +295,7 @@
           done();
         })
         .catch(function () {
+          envoiEnCours = false;
           if (submit) { submit.disabled = false; submit.textContent = "Composer ma demande"; }
           if (status) {
             status.textContent =

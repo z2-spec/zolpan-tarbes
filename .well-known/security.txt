@@ -1,0 +1,8 @@
+Contact: https://github.com/z2-spec/zolpan-tarbes/issues
+Contact: tel:+33562518080
+Expires: 2027-11-29T00:00:00.000Z
+Preferred-Languages: fr
+Canonical: https://z2-spec.github.io/zolpan-tarbes/.well-known/security.txt
+Policy: https://z2-spec.github.io/zolpan-tarbes/mentions-legales.html
+# Site vitrine statique du point de vente Zolpan de Tarbes.
+# Signaler toute faille par le canal ci-dessus ; le magasin répond sous 72 h.
