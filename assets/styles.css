@@ -1781,7 +1781,9 @@ a.pdv-phone:hover { text-decoration: underline; }
    il affiche ce qu'on regarde et annonce ce qu'il montrera au prochain appui.
    Zolpan → Tollens → Zolpan. La pastille reprend le code couleur des logos. */
 .m3d-ui--brand {
-  bottom: 72px;
+  /* Dégagé du bouton d'assistant, fixé en bas à droite de la fenêtre : sans
+     cette marge, la carte de légende passe dessous. */
+  bottom: 92px;
   right: 14px;
   padding: 4px;
   max-width: calc(100% - 28px);
@@ -2024,7 +2026,9 @@ a.pdv-phone:hover { text-decoration: underline; }
   border-radius: 9px;
   border: 2px solid #fff;
   background: var(--green-600);
-  box-shadow: 0 2px 7px rgba(11,13,11,.45);
+  /* Un filet sombre sous le liseré blanc : la pastille reste lisible sur le
+     fond clair de la carte comme sur les zones boisées. */
+  box-shadow: 0 0 0 1px rgba(11,13,11,.16), 0 2px 7px rgba(11,13,11,.45);
   color: #fff;
   font-family: Inter, system-ui, sans-serif;
   font-size: 23px;
@@ -2110,12 +2114,18 @@ a.pdv-phone:hover { text-decoration: underline; }
   letter-spacing: -.005em;
   white-space: nowrap;
   opacity: 0;
-  transform: translate(-4px, -50%);
+  /* Contre-echelle : l'etiquette garde sa taille de lecture meme quand la
+     pastille est reduite a l'echelle de la France. */
+  transform-origin: left center;
+  transform: translate(-4px, -50%) scale(calc(1 / var(--pin-s, 1)));
   transition: opacity .16s, transform .16s;
   pointer-events: none;
 }
 .m3d-pin:hover .m3d-label,
-.m3d-pin:focus-visible .m3d-label { opacity: 1; transform: translate(0, -50%); }
+.m3d-pin:focus-visible .m3d-label {
+  opacity: 1;
+  transform: translate(0, -50%) scale(calc(1 / var(--pin-s, 1)));
+}
 
 /* ---------- contrôles ----------------------------------------------------- */
 .m3d-ui {
@@ -2378,6 +2388,15 @@ a.pdv-phone:hover { text-decoration: underline; }
   .m3d-ui--tilt { left: 10px; right: 10px; transform: none; justify-content: space-between; }
   .m3d-ui--tilt input[type="range"] { flex: 1 1 auto; width: auto; }
   .m3d-ui--brand { right: 10px; bottom: 66px; }
+}
+
+/* Sur la carte plein ecran, le bouton d'assistant (fixe en bas a droite)
+   recouvrait le curseur d'inclinaison et la legende. On empile les trois
+   couches au lieu de les superposer. */
+@media (max-width: 900px) {
+  body:has(.m3d-ui--tilt) .m3d-ui--tilt { bottom: 70px; }
+  body:has(.m3d-ui--tilt) .m3d-ui--brand { bottom: 126px; }
+  body:has(.m3d-ui--tilt) .m3d-card { bottom: 70px; }
 }
 
 @media print {

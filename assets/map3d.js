@@ -317,6 +317,12 @@
     var clusters = computeClusters();
     var seen = new Set();
 
+    /* Les pastilles rapetissent quand on s'eloigne : a l'echelle de la France
+       elles se chevauchent moins, et au plus pres elles reprennent leur taille
+       pleine. Une seule variable CSS suffit pour tout le calque. */
+    var s = view.z <= 6 ? 0.58 : view.z <= 8 ? 0.68 : view.z <= 10 ? 0.8 : view.z <= 12 ? 0.9 : 1;
+    el.pins.style.setProperty("--pin-s", String(s));
+
     for (var i = 0; i < clusters.length; i++) {
       var c = clusters[i];
       var key = c.ids.join(",");
@@ -349,7 +355,7 @@
       node.classList.toggle("m3d-pin--multi", !c.single);
       node.classList.toggle("m3d-pin--on", c.single && c.ids[0] === selected);
       node.style.transform =
-        "translate3d(" + Math.round(c.x) + "px," + Math.round(c.y) + "px,0)";
+        "translate3d(" + Math.round(c.x) + "px," + Math.round(c.y) + "px,0) scale(var(--pin-s,1))";
       node.style.zIndex = String(1000 - Math.round(c.y));
     }
 

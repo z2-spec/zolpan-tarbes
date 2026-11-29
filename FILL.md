@@ -60,8 +60,9 @@ s'affiche grisé avec la raison écrite : rien ne casse, rien ne fuit.
 - Aucun formulaire n'envoie de données : la page de devis compose un
   récapitulatif côté navigateur et propose le téléphone, la copie ou l'e-mail.
 - Aucune mesure d'audience, aucun cookie, aucun stockage local.
-- Les seuls tiers contactés sont Google Fonts, IGN Géoplateforme (carte) et
-  zolpan.fr (fiches magasins ouvertes dans un nouvel onglet).
+- Les seuls tiers contactés sont IGN Géoplateforme (tuiles de carte) et
+  zolpan.fr (fiches magasins ouvertes dans un nouvel onglet). La police Inter
+  est servie depuis `assets/fonts/` : plus aucune requête vers Google Fonts.
 
 ## Sécurité — deux gestes si le formulaire reçoit un vrai endpoint
 

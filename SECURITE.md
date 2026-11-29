@@ -35,8 +35,8 @@ Posée en `<meta http-equiv>` sur les 14 pages par `outils/securite.ps1`.
 ```
 default-src 'self'
 script-src  'self' 'sha256-qOhFsq0QMV2REqNwk5hGH5bZE9SkX6gt6yeyKdYPv+U='
-style-src   'self' 'unsafe-inline' https://fonts.googleapis.com
-font-src    'self' data: https://fonts.gstatic.com
+style-src   'self' 'unsafe-inline'
+font-src    'self' data:
 img-src     'self' data: https://data.geopf.fr
 connect-src 'self'
 frame-src   'none'
@@ -73,6 +73,14 @@ faut recalculer l'empreinte (voir § 7).
 `strict-origin-when-cross-origin` : quand un visiteur clique vers zolpan.fr ou
 Tollens, seul le domaine est transmis, jamais l'URL complète. Aucun paramètre,
 aucune recherche, aucun chemin de panier ne fuit vers un tiers.
+
+### 2.3 Aucune dépendance tierce exécutable
+
+La police Inter est hébergée dans `assets/fonts/` (deux fichiers variables de
+130 Ko au total). Il n'y a plus une seule requête vers `fonts.googleapis.com`
+ou `fonts.gstatic.com` : le seul domaine externe contacté par le site est
+`data.geopf.fr`, pour les tuiles de la carte. Rien d'autre ne peut charger du
+code, du style ou une police dans la page.
 
 ### 2.3 En-têtes réels, prêts pour la migration
 

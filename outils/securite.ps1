@@ -36,8 +36,8 @@ $CSP = @(
     "base-uri 'self'"
     "object-src 'none'"
     "script-src 'self' " + $HASH
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com"
-    "font-src 'self' data: https://fonts.gstatic.com"
+    "style-src 'self' 'unsafe-inline'"
+    "font-src 'self' data:"
     "img-src 'self' data: https://data.geopf.fr"
     "connect-src " + $connect
     "frame-src 'none'"
