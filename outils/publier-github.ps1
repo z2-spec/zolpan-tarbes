@@ -2,14 +2,18 @@ param(
   [Parameter(Mandatory = $true)][string]$Utilisateur,
   [Parameter(Mandatory = $true)][string]$Repo,
   [Parameter(Mandatory = $true)][string]$Token,
-  [string]$Branche = "main"
+  [string]$Branche = "main",
+  # Vide = pas de domaine personnalise : le site reste sur <utilisateur>.github.io/<repo>.
+  # Ne renseigner qu'une fois le domaine achete et son DNS pointe.
+  [string]$Domaine = "",
+  [string]$Message = "Mise a jour du site Zolpan Tarbes"
 )
 
 # Publie le site sur GitHub Pages.
 #   1. cree le depot s'il n'existe pas
 #   2. commit et pousse la branche
 #   3. active Pages sur la racine de la branche
-#   4. pose le domaine personnalise et force HTTPS
+#   4. pose le domaine personnalise si -Domaine est fourni, et force HTTPS
 # Le token n'est jamais ecrit dans le depot : il vit dans l'URL du remote
 # le temps du push, puis le remote est remis au propre.
 
@@ -81,7 +85,7 @@ if (-not (& $gitExe config user.name)) {
 & $gitExe add -A
 $staged = (& $gitExe diff --cached --name-only | Measure-Object).Count
 if ($staged -gt 0) {
-  & $gitExe commit -m "Site Zolpan Tarbes - version statique complete" | Out-Null
+  & $gitExe commit -m $Message | Out-Null
   "commit : $staged fichiers"
 } else {
   "rien de nouveau a committer"
@@ -133,14 +137,28 @@ try {
 }
 
 # --- 4. domaine + HTTPS ---
-try {
-  AppelApi "PUT" "/repos/$Utilisateur/$Repo/pages" @{
-    cname          = "www.zolpan-tarbes.fr"
-    https_enforced = $true
-  } | Out-Null
-  "domaine www.zolpan-tarbes.fr pose, HTTPS force"
-} catch {
-  "domaine non pose automatiquement : a faire dans Settings > Pages"
+# Un cname pose sans DNS correct rend le site injoignable : on ne le touche
+# que sur demande explicite, et on retire celui qui trainerait sinon.
+if ($Domaine) {
+  try {
+    AppelApi "PUT" "/repos/$Utilisateur/$Repo/pages" @{
+      cname          = $Domaine
+      https_enforced = $true
+    } | Out-Null
+    "domaine $Domaine pose, HTTPS force"
+  } catch {
+    "domaine non pose automatiquement : a faire dans Settings > Pages"
+  }
+} else {
+  try {
+    AppelApi "PUT" "/repos/$Utilisateur/$Repo/pages" @{
+      cname          = $null
+      https_enforced = $true
+    } | Out-Null
+    "pas de domaine personnalise, HTTPS force"
+  } catch {
+    "HTTPS non force automatiquement : a faire dans Settings > Pages"
+  }
 }
 
 # --- 5. etat ---
@@ -152,5 +170,10 @@ $pages = AppelApi "GET" "/repos/$Utilisateur/$Repo/pages" $null
 "HTTPS       : " + $pages.https_enforced
 ""
 "Le premier deploiement prend une a deux minutes."
-"Ensuite : DNS chez le registrar -> A 185.199.108.153 / .109.154 / .110.155 / .111.156"
-"                              -> CNAME www $Utilisateur.github.io"
+if ($Domaine) {
+  "DNS chez le registrar : A 185.199.108.153 / .109.154 / .110.155 / .111.156"
+  "                        CNAME www $Utilisateur.github.io"
+} else {
+  "Aucun domaine personnalise : le site vit sur l'URL Pages ci-dessus."
+  "Pour en poser un : relancer avec -Domaine www.mondomaine.fr une fois le DNS pret."
+}
