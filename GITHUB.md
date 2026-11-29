@@ -1,9 +1,39 @@
-# GitHub Pages — ce qu'il me faut
+# GitHub Pages — publié
 
-Le site est prêt pour GitHub Pages : `CNAME` (domaine personnalisé) et
-`.nojekyll` (empêche Jekyll de filtrer des fichiers) sont en place, tous les
-chemins sont relatifs donc le site fonctionne aussi sous
-`utilisateur.github.io/repo/`.
+**Le site est en ligne : <https://z2-spec.github.io/zolpan-tarbes/>**
+
+Dépôt : <https://github.com/z2-spec/zolpan-tarbes> (public).
+Source Pages : branche `main`, racine `/`. `.nojekyll` présent, Jekyll ne
+touche à rien. `https_enforced` activé, le certificat est en place.
+
+Dernier build : commit `c52fa8a`, statut `built`, 32 s.
+
+Les 10 pages répondent 200, zéro erreur console, zéro image cassée, zéro
+débordement horizontal. Les tuiles IGN se chargent depuis
+`data.geopf.fr`. `sitemap.xml`, `robots.txt` et `assets/og.png` servent
+correctement.
+
+## Le domaine canonique, aujourd'hui
+
+Tant que `zolpan-tarbes.fr` n'est pas acheté, le canonique est l'URL Pages :
+`sitemap.xml`, `robots.txt`, `og:url`, `og:image` et les blocs JSON-LD
+pointent tous sur `https://z2-spec.github.io/zolpan-tarbes`.
+
+Le jour où le domaine est en place, une commande rebascule les 140
+occurrences :
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass `
+  -File "C:\Users\delim\Desktop\zolpan-tarbes\outils\changer-domaine.ps1" `
+  -Domaine "zolpan-tarbes.fr"
+```
+
+Le script lit l'URL actuelle dans `sitemap.xml` — pas besoin de la lui donner.
+Il accepte aussi un domaine nu, un `www.`, ou une URL complète avec schéma.
+
+---
+
+## Référence — les deux routes de publication
 
 Deux façons de publier. La première, tu fais deux choses et je fais le reste.
 La seconde, tu ne m'as pas besoin.

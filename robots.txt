@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://www.zolpan-tarbes.fr/sitemap.xml
+Sitemap: https://z2-spec.github.io/zolpan-tarbes/sitemap.xml
