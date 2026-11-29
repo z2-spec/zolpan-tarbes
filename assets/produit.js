@@ -190,10 +190,10 @@
       if (!c) { return; }
       var q = Math.max(1, Math.min(99, parseInt(el("pdp-qte").value, 10) || 1));
       if (window.PANIER.ajouter(p.ref, c.vol, q)) {
-        window.PANIER.toast(
-          '<span>' + q + ' × ' + p.nom + ' (' + c.vol + ') ajouté</span>' +
-          '<a href="panier.html">Voir le panier</a>'
-        );
+        window.PANIER.toast({
+          titre: "Ajouté au panier",
+          detail: q + " × " + p.nom + " · " + c.vol
+        });
       }
     });
 

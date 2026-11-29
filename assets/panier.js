@@ -6,13 +6,15 @@
    pages et entre les visites.
 
    API publique : window.PANIER
-     .lire()                     -> [{ ref, vol, qte, p }]
+     .lire()                     -> [{ ref, vol, qte, p, prix }]
      .ajouter(ref, vol, qte)     -> bool
      .changerQte(ref, vol, qte)
      .retirer(ref, vol)
      .vider()
      .nb()                       -> nombre d'articles
      .total()                    -> montant TTC
+     .euros(n)                   -> "1 234,50 €"
+     .toast({titre, detail})     -> bandeau de confirmation
 
    Événement émis sur document à chaque changement : "panier:change".
    ========================================================================== */
@@ -20,7 +22,6 @@
   "use strict";
 
   var CLE = "zolpan-panier-v1";
-  var TVA = 0.20;
 
   function litStockage() {
     try {
@@ -140,7 +141,137 @@
   function euros(n) {
     return n.toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " €";
   }
-  window.PANIER.euros = euros;
+  PANIER.euros = euros;
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function estPagePanier() {
+    return !!document.getElementById("cart-form");
+  }
+
+  /* ------------------------------------------------- Bouton d'en-tete + volet */
+
+  var pop = null;
+  var volet = null;
+
+  function poseBouton() {
+    var actions = document.querySelector(".header-actions");
+    if (!actions) { return; }
+    if (actions.querySelector("[data-panier-lien]")) {
+      pop = actions.querySelector(".cart-pop");
+      volet = document.getElementById("mini-panier");
+      return;
+    }
+
+    pop = document.createElement("div");
+    pop.className = "cart-pop";
+
+    var a = document.createElement("a");
+    a.className = "header-cart";
+    a.href = "panier.html";
+    a.setAttribute("data-panier-lien", "");
+    a.innerHTML =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M6 6h15l-1.6 9H7.4L6 6Z"/><path d="M6 6 5 2H2"/>' +
+      '<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg>' +
+      '<span class="header-cart-lbl">Panier</span>' +
+      '<span class="header-cart-nb" data-panier-nb hidden>0</span>';
+
+    volet = document.createElement("div");
+    volet.className = "mini-panier";
+    volet.id = "mini-panier";
+    volet.setAttribute("aria-hidden", "true");
+    volet.innerHTML = '<div class="mini-inner" id="mini-inner"></div>';
+
+    pop.appendChild(a);
+    pop.appendChild(volet);
+
+    var devis = actions.querySelector(".header-devis");
+    if (devis) { actions.insertBefore(pop, devis); } else { actions.appendChild(pop); }
+  }
+
+  function majVolet() {
+    var box = document.getElementById("mini-inner");
+    if (!box) { return; }
+    var lignes = PANIER.lire();
+    var nb = lignes.reduce(function (s, l) { return s + l.qte; }, 0);
+
+    volet.setAttribute("aria-hidden", nb === 0 ? "true" : "false");
+    volet.setAttribute("data-vide", nb === 0 ? "1" : "0");
+
+    if (!nb) {
+      box.innerHTML =
+        '<p class="mini-head">Votre panier</p>' +
+        '<p class="mini-vide">Rien dedans pour le moment. Le catalogue compte cinquante références.</p>' +
+        '<div class="mini-actions"><a class="btn btn--sm" href="catalogue.html">Ouvrir le catalogue</a></div>';
+      return;
+    }
+
+    var vus = lignes.slice(0, 3).map(function (l) {
+      return '<li class="mini-ligne">' +
+        '<img src="' + esc(l.p.photo) + '-480.jpg" alt="" width="480" height="270" loading="lazy" decoding="async">' +
+        '<span class="mini-ligne-txt">' +
+          '<strong>' + esc(l.p.nom) + '</strong>' +
+          '<span>' + l.qte + ' × ' + esc(l.vol) + '</span>' +
+        '</span>' +
+        '<em>' + euros(l.prix * l.qte) + '</em>' +
+      '</li>';
+    }).join("");
+
+    var reste = lignes.length - 3;
+    var plus = reste > 0 ? '<p class="mini-plus">et ' + reste + ' autre' + (reste > 1 ? "s" : "") + ' référence' + (reste > 1 ? "s" : "") + '</p>' : "";
+
+    box.innerHTML =
+      '<p class="mini-head">Votre panier <span>' + nb + ' article' + (nb > 1 ? "s" : "") + '</span></p>' +
+      '<ul class="mini-lignes">' + vus + '</ul>' + plus +
+      '<p class="mini-total"><span>Total TTC</span><strong>' + euros(PANIER.total()) + '</strong></p>' +
+      '<p class="mini-note">Prix de comptoir indicatifs · retrait Chemin de Cognac</p>' +
+      '<div class="mini-actions">' +
+        '<a class="btn btn--sm btn--outline" href="panier.html">Voir le panier</a>' +
+        '<a class="btn btn--sm" href="panier.html#cart-form">Commander</a>' +
+      '</div>';
+  }
+
+  /* ------------------------------------------------------- Barre mobile basse */
+
+  var dock = null;
+
+  function poseDock() {
+    if (estPagePanier()) { return; }
+    if (dock) { return; }
+    dock = document.createElement("a");
+    dock.className = "cart-dock";
+    dock.href = "panier.html";
+    dock.setAttribute("data-panier-lien", "");
+    dock.innerHTML =
+      '<span class="dock-ico" aria-hidden="true">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" ' +
+        'stroke-linecap="round" stroke-linejoin="round"><path d="M6 6h15l-1.6 9H7.4L6 6Z"/>' +
+        '<path d="M6 6 5 2H2"/><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg>' +
+        '<span class="dock-nb" data-panier-nb hidden>0</span>' +
+      '</span>' +
+      '<span class="dock-txt"><strong id="dock-nb">0 article</strong><span id="dock-total">0,00 €</span></span>' +
+      '<span class="dock-cta">Voir le panier</span>';
+    document.body.appendChild(dock);
+  }
+
+  function majDock() {
+    if (!dock) { return; }
+    var nb = PANIER.nb();
+    var actif = nb > 0;
+    dock.classList.toggle("is-on", actif);
+    document.body.classList.toggle("has-dock", actif);
+    if (!actif) { return; }
+    document.getElementById("dock-nb").textContent = nb + (nb > 1 ? " articles" : " article");
+    document.getElementById("dock-total").textContent = euros(PANIER.total());
+  }
+
+  /* ---------------------------------------------------------------- Compteurs */
 
   function majCompteur() {
     var n = PANIER.nb();
@@ -154,24 +285,9 @@
       liens[j].setAttribute("aria-label",
         n === 0 ? "Panier vide" : "Panier, " + n + " article" + (n > 1 ? "s" : ""));
     }
-  }
-
-  /* Bouton panier injecté dans l'en-tête, sur toutes les pages. */
-  function poseBouton() {
-    var actions = document.querySelector(".header-actions");
-    if (!actions || actions.querySelector("[data-panier-lien]")) { return; }
-    var a = document.createElement("a");
-    a.className = "header-cart";
-    a.href = "panier.html";
-    a.setAttribute("data-panier-lien", "");
-    a.innerHTML =
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ' +
-      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-      '<path d="M6 6h15l-1.6 9H7.4L6 6Z"/><path d="M6 6 5 2H2"/>' +
-      '<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg>' +
-      '<span class="header-cart-nb" data-panier-nb hidden>0</span>';
-    var devis = actions.querySelector(".header-devis");
-    if (devis) { actions.insertBefore(a, devis); } else { actions.appendChild(a); }
+    if (pop) { pop.classList.toggle("has-items", n > 0); }
+    majVolet();
+    majDock();
   }
 
   /* Ligne du menu mobile. */
@@ -187,9 +303,27 @@
     if (btn) { wrap.insertBefore(a, btn); } else { wrap.appendChild(a); }
   }
 
-  /* Bandeau de confirmation après un ajout. */
+  /* ------------------------------------------------------- Bandeau de ajout */
+
   var toastTimer = null;
-  function toast(html) {
+
+  function masqueToast(t) {
+    t.classList.remove("is-on");
+    t.setAttribute("aria-hidden", "true");
+  }
+
+  /* Accepte {titre, detail} ou une chaîne HTML (ancienne signature). */
+  function toast(arg) {
+    var titre = "Ajouté au panier";
+    var detail = "";
+
+    if (typeof arg === "string") {
+      detail = arg;
+    } else if (arg) {
+      titre = arg.titre || titre;
+      detail = arg.detail || "";
+    }
+
     var t = document.getElementById("panier-toast");
     if (!t) {
       t = document.createElement("div");
@@ -197,14 +331,46 @@
       t.className = "panier-toast";
       t.setAttribute("role", "status");
       t.setAttribute("aria-live", "polite");
+      t.addEventListener("mouseenter", function () {
+        if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+      });
+      t.addEventListener("mouseleave", function () {
+        if (toastTimer) { clearTimeout(toastTimer); }
+        toastTimer = setTimeout(function () { masqueToast(t); }, 1800);
+      });
       document.body.appendChild(t);
     }
-    t.innerHTML = html;
+
+    /* Le contenu est reconstruit a chaque ajout : la barre de progression
+       repart de zero sans jouer sur les classes. */
+    t.innerHTML =
+      '<span class="pt-ico" aria-hidden="true">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" ' +
+        'stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>' +
+      '</span>' +
+      '<span class="pt-txt">' +
+        '<strong>' + esc(titre) + '</strong>' +
+        (detail ? '<span>' + esc(detail) + '</span>' : "") +
+      '</span>' +
+      '<a class="pt-cta" href="panier.html">Voir</a>' +
+      '<button type="button" class="pt-x" aria-label="Fermer la confirmation">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
+        'stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>' +
+      '</button>' +
+      '<span class="pt-bar" aria-hidden="true"></span>';
+
     t.classList.add("is-on");
+    t.setAttribute("aria-hidden", "false");
+
+    t.querySelector(".pt-x").addEventListener("click", function () {
+      if (toastTimer) { clearTimeout(toastTimer); }
+      masqueToast(t);
+    });
+
     if (toastTimer) { clearTimeout(toastTimer); }
-    toastTimer = setTimeout(function () { t.classList.remove("is-on"); }, 3600);
+    toastTimer = setTimeout(function () { masqueToast(t); }, 4600);
   }
-  window.PANIER.toast = toast;
+  PANIER.toast = toast;
 
   /* Délégation : tout bouton [data-ajouter] ajoute au panier. */
   function brancheAjouts() {
@@ -215,21 +381,31 @@
       var ref = btn.getAttribute("data-ajouter");
       var vol = btn.getAttribute("data-vol") || "";
       var qte = btn.getAttribute("data-qte") || 1;
-      if (vol) {
-        if (PANIER.ajouter(ref, vol, qte)) {
-          toast("Ajouté au panier — <a href=\"panier.html\">voir le panier</a>");
-        }
+
+      if (!vol) {
+        /* Pas de volume sur le bouton : on renvoie vers la fiche pour choisir. */
+        var pf = window.CATALOGUE && window.CATALOGUE.parRef(ref);
+        if (pf) { window.location.href = "produit.html?p=" + encodeURIComponent(pf.slug); }
         return;
       }
-      /* Pas de volume sur le bouton : on renvoie vers la fiche pour choisir. */
-      var p = window.CATALOGUE && window.CATALOGUE.parRef(ref);
-      if (p) { window.location.href = "produit.html?p=" + encodeURIComponent(p.slug); }
+
+      var q = Math.max(1, Math.min(99, parseInt(qte, 10) || 1));
+      if (PANIER.ajouter(ref, vol, q)) {
+        var p = window.CATALOGUE && window.CATALOGUE.parRef(ref);
+        toast({
+          titre: "Ajouté au panier",
+          detail: p
+            ? q + " × " + p.nom + " · " + vol
+            : q + " article"
+        });
+      }
     });
   }
 
   function demarre() {
     poseBouton();
     poseLienMobile();
+    poseDock();
     majCompteur();
     brancheAjouts();
     document.addEventListener("panier:change", majCompteur);

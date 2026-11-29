@@ -31,6 +31,20 @@ l'ordre où elles apparaissent.
 | 2 | Adresse électronique dédiée aux données personnelles | Identique au champ 13 ci-dessus |
 | 3 | Raison sociale et adresse de l'hébergeur | Identique aux champs 9 et 10 ci-dessus |
 
+## `assets/paiement.js` — 1 champ pour activer la carte bancaire
+
+Le panier propose deux règlements : au comptoir (actif) et par carte en ligne
+(inactif tant que la passerelle n'est pas branchée). Pour activer le second :
+
+| # | Champ | Où le trouver |
+|---|-------|---------------|
+| 1 | URL du lien de paiement du magasin | Espace client SumUp, Stripe, PayPal ou Lydia |
+
+Ouvrir `assets/paiement.js`, remplir `url` avec les jetons entre accolades et
+`prestataire` avec le nom du service. Les modèles d'URL et la liste des jetons
+sont commentés en tête du fichier. Tant que `url` reste vide, le bloc carte
+s'affiche grisé avec la raison écrite : rien ne casse, rien ne fuit.
+
 ## Marche à suivre
 
 1. Ouvrir la page concernée, chercher `class="fill"`.

@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Panier et commande — Zolpan Tarbes</title>
-<meta name="description" content="Votre panier Zolpan Tarbes : récapitulatif, total TTC et demande de retrait au comptoir, Chemin de Cognac. Paiement au magasin.">
+<meta name="description" content="Votre panier Zolpan Tarbes : récapitulatif, total TTC, règlement au comptoir ou par carte bancaire et demande de retrait, Chemin de Cognac.">
 <meta name="robots" content="noindex, follow">
 <meta name="theme-color" content="#0b0d0b">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Panier et commande — Zolpan Tarbes">
-<meta property="og:description" content="Récapitulatif et demande de retrait au comptoir du magasin de Tarbes.">
+<meta property="og:description" content="Récapitulatif, total TTC, règlement au comptoir ou par carte, retrait au magasin de Tarbes.">
 <meta property="og:site_name" content="Zolpan Tarbes">
 <link rel="canonical" href="https://z2-spec.github.io/zolpan-tarbes/panier.html">
 <meta property="og:url" content="https://z2-spec.github.io/zolpan-tarbes/panier.html">
 <meta property="og:image" content="https://z2-spec.github.io/zolpan-tarbes/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Panier et commande — Zolpan Tarbes">
-<meta name="twitter:description" content="Récapitulatif et demande de retrait au comptoir du magasin de Tarbes.">
+<meta name="twitter:description" content="Récapitulatif, total TTC, règlement au comptoir ou par carte, retrait au magasin de Tarbes.">
 <meta name="twitter:image" content="https://z2-spec.github.io/zolpan-tarbes/assets/og.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23009640'/%3E%3Cpath d='M18 18h28L18 46h28' fill='none' stroke='%23fff' stroke-width='7' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -219,84 +219,164 @@
         <span aria-hidden="true">/</span>
         <span aria-current="page">Panier</span>
       </nav>
+      <span class="eyebrow eyebrow--light">Panier et retrait</span>
       <h1 style="margin-top:16px;">Votre panier</h1>
-      <p class="lede" style="max-width:60ch;">
-        Le magasin prépare la commande et vous appelle. Le paiement se fait au
-        comptoir, à l'enlèvement.
+      <p class="lede" style="max-width:62ch;">
+        Trois étapes : vérifier les articles, laisser un nom et un téléphone,
+        choisir le règlement. Le magasin prépare la commande et vous appelle —
+        retrait Chemin de Cognac.
       </p>
+      <ul class="shop-args">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Retrait sous 2 h ouvrées</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Comptoir ou carte bancaire</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Remise pro au retrait</li>
+      </ul>
     </div>
   </section>
 
   <section class="section section--shop">
     <div class="wrap">
 
+      <ol class="cart-steps" id="cart-steps">
+        <li class="is-done">
+          <span class="cs-n">1</span>
+          <span class="cs-lbl">Panier</span>
+          <span class="cs-meta" id="step-nb">0 article</span>
+        </li>
+        <li class="is-current">
+          <span class="cs-n">2</span>
+          <span class="cs-lbl">Coordonnées et règlement</span>
+        </li>
+        <li>
+          <span class="cs-n">3</span>
+          <span class="cs-lbl">Retrait au comptoir</span>
+        </li>
+      </ol>
+
+      <p class="cart-alerte" id="cart-alerte" role="alert" hidden></p>
+
       <!-- Panier vide -->
       <div class="cart-vide" id="cart-vide" hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6h15l-1.6 9H7.4L6 6Z"/><path d="M6 6 5 2H2"/><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg>
         <h2>Le panier est vide</h2>
         <p>Rien n'a encore été ajouté. Le catalogue compte cinquante références, du pot de peinture au rouleau.</p>
-        <a class="btn" href="catalogue.html">Ouvrir le catalogue</a>
+        <div class="cart-vide-actions">
+          <a class="btn" href="catalogue.html">Ouvrir le catalogue</a>
+          <a class="btn btn--outline" href="produits.html">Les 50 références</a>
+        </div>
+        <ul class="cart-vide-fams">
+          <li><a href="catalogue.html?famille=interieur">Peintures intérieures</a></li>
+          <li><a href="catalogue.html?famille=facade">Façade et ITE</a></li>
+          <li><a href="catalogue.html?famille=sols">Sols et étanchéité</a></li>
+          <li><a href="catalogue.html?famille=preparation">Préparation et outillage</a></li>
+        </ul>
       </div>
 
       <!-- Panier rempli -->
       <div class="cart" id="cart" hidden>
         <div class="cart-main">
 
-          <div class="cart-lignes" id="cart-lignes"></div>
-
-          <div class="cart-actions">
-            <a class="btn btn--outline" href="catalogue.html">Continuer les achats</a>
-            <button type="button" class="cart-vider" id="cart-vider">Vider le panier</button>
-          </div>
+          <section class="cart-bloc">
+            <header class="cart-bloc-head">
+              <h2>Vos articles</h2>
+              <span class="cart-bloc-meta" id="cart-nb"></span>
+            </header>
+            <div class="cart-lignes" id="cart-lignes"></div>
+            <div class="cart-actions">
+              <a class="btn btn--outline btn--sm" href="catalogue.html">Continuer les achats</a>
+              <button type="button" class="cart-vider" id="cart-vider">Vider le panier</button>
+            </div>
+          </section>
 
           <form class="cart-form" id="cart-form" novalidate data-endpoint="">
-            <h2>Qui vient chercher la commande ?</h2>
-            <p class="cart-form-note">
-              Deux champs suffisent : le magasin vous rappelle pour confirmer
-              la disponibilité et le créneau de retrait.
-            </p>
 
-            <div class="cart-fields">
-              <label class="field">
-                <span>Nom et prénom <em>*</em></span>
-                <input type="text" name="nom" required autocomplete="name" maxlength="80">
+            <section class="cart-bloc">
+              <header class="cart-bloc-head">
+                <h2>Qui vient chercher</h2>
+                <span class="cart-bloc-meta">Étape 2</span>
+              </header>
+              <p class="cart-form-note">
+                Deux champs suffisent : le magasin vous rappelle pour confirmer
+                la disponibilité et le créneau de retrait.
+              </p>
+
+              <div class="cart-fields">
+                <label class="field">
+                  <span>Nom et prénom <em>*</em></span>
+                  <input type="text" name="nom" required autocomplete="name" maxlength="80">
+                </label>
+
+                <label class="field">
+                  <span>Téléphone <em>*</em></span>
+                  <input type="tel" name="tel" required autocomplete="tel" maxlength="20" inputmode="tel" placeholder="06 12 34 56 78">
+                </label>
+
+                <label class="field">
+                  <span>E-mail <small>(facultatif)</small></span>
+                  <input type="email" name="email" autocomplete="email" maxlength="120">
+                </label>
+
+                <label class="field">
+                  <span>Retrait souhaité</span>
+                  <select name="retrait">
+                    <option value="aujourdhui">Aujourd'hui</option>
+                    <option value="demain">Demain matin</option>
+                    <option value="semaine">Dans la semaine</option>
+                    <option value="appel">À convenir par téléphone</option>
+                  </select>
+                </label>
+              </div>
+
+              <label class="field field--wide">
+                <span>Précisions <small>(teinte, chantier, référence à commander)</small></span>
+                <textarea name="note" rows="3" maxlength="600" placeholder="Ex. : teinte RAL 7016 sur la peinture sol, 2 pots de plus si dispo."></textarea>
               </label>
+            </section>
 
-              <label class="field">
-                <span>Téléphone <em>*</em></span>
-                <input type="tel" name="tel" required autocomplete="tel" maxlength="20" inputmode="tel" placeholder="06 12 34 56 78">
-              </label>
+            <section class="cart-bloc">
+              <header class="cart-bloc-head">
+                <h2>Règlement</h2>
+                <span class="cart-bloc-meta">Étape 2</span>
+              </header>
 
-              <label class="field">
-                <span>E-mail <small>(facultatif)</small></span>
-                <input type="email" name="email" autocomplete="email" maxlength="120">
-              </label>
+              <div class="pay">
+                <label class="pay-opt">
+                  <input type="radio" name="reglement" value="comptoir" checked>
+                  <span class="pay-body">
+                    <span class="pay-top">
+                      <strong>Au comptoir</strong>
+                      <span class="pay-badge pay-badge--on">Conseillé</span>
+                    </span>
+                    <span class="pay-desc">
+                      Rien n'est débité en ligne. Vous réglez à l'enlèvement,
+                      et la remise professionnelle s'applique sur place.
+                    </span>
+                  </span>
+                </label>
 
-              <label class="field">
-                <span>Retrait souhaité</span>
-                <select name="retrait">
-                  <option value="aujourdhui">Aujourd'hui</option>
-                  <option value="demain">Demain matin</option>
-                  <option value="semaine">Dans la semaine</option>
-                  <option value="appel">À convenir par téléphone</option>
-                </select>
-              </label>
-            </div>
+                <label class="pay-opt" data-pay-online>
+                  <input type="radio" name="reglement" value="carte">
+                  <span class="pay-body">
+                    <span class="pay-top">
+                      <strong>Carte bancaire en ligne</strong>
+                      <span class="pay-badge">À activer</span>
+                    </span>
+                    <span class="pay-desc">
+                      Paiement sur la page sécurisée du prestataire du magasin.
+                      Le montant débité est le total indicatif TTC ; la remise
+                      professionnelle est régularisée au comptoir.
+                    </span>
+                  </span>
+                </label>
+              </div>
 
-            <label class="field field--wide">
-              <span>Précisions <small>(teinte, chantier, référence à commander)</small></span>
-              <textarea name="note" rows="3" maxlength="600" placeholder="Ex. : teinte RAL 7016 sur la peinture sol, 2 pots de plus si dispo."></textarea>
-            </label>
+              <p class="pay-note" id="pay-note"></p>
+            </section>
 
             <label class="cart-consent">
               <input type="checkbox" name="consent" required>
-              <span>J'accepte que ces informations soient transmises au magasin de Tarbes pour traiter ma commande. Aucun paiement n'est demandé en ligne. <a href="confidentialite.html">Politique de confidentialité</a></span>
+              <span>J'accepte que ces informations soient transmises au magasin de Tarbes pour traiter ma commande et organiser le retrait. <a href="confidentialite.html">Politique de confidentialité</a></span>
             </label>
-
-            <div class="cart-submit">
-              <button type="submit" class="btn btn--lg" id="cart-envoyer">Envoyer la demande de retrait</button>
-              <p class="cart-submit-note">Aucun paiement en ligne — règlement au comptoir.</p>
-            </div>
 
             <p class="cart-error" id="cart-error" role="alert" hidden></p>
           </form>
@@ -311,16 +391,27 @@
               <div><dt>Total TTC</dt><dd id="recap-ttc">0,00 €</dd></div>
               <div class="cart-totaux-ht"><dt>dont TVA 20 %</dt><dd id="recap-tva">0,00 €</dd></div>
             </dl>
+
+            <button class="btn btn--lg cart-cta" type="submit" form="cart-form" id="cart-envoyer">Envoyer la demande de retrait</button>
+            <p class="cart-cta-note" id="cart-cta-note">Aucun prélèvement en ligne — règlement au comptoir.</p>
+
             <p class="cart-recap-note">
               Prix de comptoir indicatifs TTC. La remise professionnelle est
               appliquée au retrait, sur présentation du compte.
             </p>
+
             <div class="cart-recap-shop">
               <strong>Zolpan Tarbes</strong>
               Chemin de Cognac, 65000 Tarbes<br>
               <a href="tel:+33562518080">05 62 51 80 80</a><br>
               Lun–Ven · 7h30–12h00 / 13h30–17h30
             </div>
+
+            <ul class="cart-recap-args">
+              <li>Retrait sous 2 h ouvrées</li>
+              <li>Mise à la teinte sur place</li>
+              <li>Un doute ? 05 62 51 80 80</li>
+            </ul>
           </div>
         </aside>
       </div>
@@ -335,10 +426,7 @@
           Le magasin a reçu votre demande et vous rappelle pour confirmer.
         </p>
         <div class="cart-ok-recap" id="cart-ok-recap"></div>
-        <div class="cart-ok-actions">
-          <a class="btn" href="catalogue.html">Retour au catalogue</a>
-          <a class="btn btn--outline" href="tel:+33562518080">Appeler le magasin</a>
-        </div>
+        <div class="cart-ok-actions"></div>
       </div>
 
     </div>
@@ -414,6 +502,7 @@
 <script src="assets/app.js" defer></script>
 <script src="assets/produits-data.js" defer></script>
 <script src="assets/panier.js" defer></script>
+<script src="assets/paiement.js" defer></script>
 <script src="assets/commande.js" defer></script>
 <script src="assets/assistant.js" defer></script>
 </body>

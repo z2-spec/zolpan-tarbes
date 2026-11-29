@@ -1,5 +1,5 @@
 /* ============================================================================
-   commande.js — panier, totaux et envoi de la demande de retrait
+   commande.js — panier, totaux, règlement et envoi de la demande de retrait
    ----------------------------------------------------------------------------
    Rend le panier, gère les quantités et les suppressions, calcule les totaux,
    puis transmet la demande au magasin.
@@ -8,14 +8,20 @@
    la demande part en POST JSON vers cette URL (Formspree, Web3Forms, function
    maison — même contrat). Sans endpoint, rien n'est envoyé : la page prépare
    un récapitulatif et propose l'e-mail ou le téléphone. Le panier n'est vidé
-   qu'après un envoi réel.
+   qu'après un envoi réel ou un retour de paiement confirmé.
+
+   Règlement : deux modes, lus dans les radios name="reglement".
+     comptoir  rien n'est débité en ligne, le magasin encaisse au retrait.
+     carte     redirection vers la page du prestataire configurée dans
+               paiement.js. Tant que PASSERELLE.url est vide, l'option reste
+               visible mais désactivée, avec la raison écrite à côté.
    ========================================================================== */
 (function () {
   "use strict";
 
   var TVA = 0.20;
+  var CLE_BROUILLON = "zolpan-commande-v1";
   var lignes = [];
-  var dernierRecap = "";
 
   function el(id) { return document.getElementById(id); }
   function euros(n) { return window.PANIER.euros(n); }
@@ -26,6 +32,14 @@
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
+  }
+
+  function totalTtc() {
+    return lignes.reduce(function (s, l) { return s + l.prix * l.qte; }, 0);
+  }
+
+  function nbArticles() {
+    return lignes.reduce(function (s, l) { return s + l.qte; }, 0);
   }
 
   /* ------------------------------------------------------------- Rendu panier */
@@ -39,13 +53,12 @@
         '<div class="cline-body">' +
           '<p class="cline-marque">' + esc(l.p.marque) + ' · ' + esc(l.p.finition) + '</p>' +
           '<h3 class="cline-nom"><a href="produit.html?p=' + encodeURIComponent(l.p.slug) + '">' + esc(l.p.nom) + '</a></h3>' +
-          '<p class="cline-condo">Conditionnement : ' + esc(l.vol) + '</p>' +
-          '<p class="cline-unit">' + euros(l.prix) + ' l\'unité</p>' +
+          '<p class="cline-condo">' + esc(l.vol) + ' · ' + euros(l.prix) + ' l\'unité</p>' +
         '</div>' +
         '<div class="cline-qte">' +
-          '<button type="button" class="cline-step" data-step="-1" aria-label="Diminuer">−</button>' +
+          '<button type="button" class="cline-step" data-step="-1" aria-label="Diminuer la quantité">−</button>' +
           '<input type="number" class="cline-input" value="' + l.qte + '" min="1" max="99" step="1" aria-label="Quantité pour ' + esc(l.p.nom) + '">' +
-          '<button type="button" class="cline-step" data-step="1" aria-label="Augmenter">+</button>' +
+          '<button type="button" class="cline-step" data-step="1" aria-label="Augmenter la quantité">+</button>' +
         '</div>' +
         '<p class="cline-total">' + euros(l.prix * l.qte) + '</p>' +
         '<button type="button" class="cline-del" aria-label="Retirer ' + esc(l.p.nom) + '">' +
@@ -61,23 +74,39 @@
     el("cart-vide").hidden = !vide;
     el("cart").hidden = vide;
     el("cart-ok").hidden = true;
+    var steps = el("cart-steps");
+    if (steps) { steps.hidden = vide; }
 
-    if (vide) { return; }
+    if (vide) {
+      var cta = el("cart-envoyer");
+      if (cta) { cta.disabled = true; }
+      return;
+    }
 
-    var box = el("cart-lignes");
-    box.innerHTML = lignes.map(ligneHtml).join("");
+    el("cart-lignes").innerHTML = lignes.map(ligneHtml).join("");
     brancheLignes();
     majTotaux();
   }
 
   function majTotaux() {
-    var nb = lignes.reduce(function (s, l) { return s + l.qte; }, 0);
-    var ttc = lignes.reduce(function (s, l) { return s + l.prix * l.qte; }, 0);
+    var nb = nbArticles();
+    var ttc = totalTtc();
     var tva = ttc - ttc / (1 + TVA);
 
     el("recap-nb").textContent = nb + (nb > 1 ? " articles" : " article");
     el("recap-ttc").textContent = euros(ttc);
     el("recap-tva").textContent = euros(tva);
+
+    var blocNb = el("cart-nb");
+    if (blocNb) { blocNb.textContent = nb + (nb > 1 ? " articles" : " article"); }
+
+    var stepNb = el("step-nb");
+    if (stepNb) { stepNb.textContent = nb + (nb > 1 ? " articles" : " article"); }
+
+    var cta = el("cart-envoyer");
+    if (cta) { cta.disabled = false; }
+
+    majCta();
   }
 
   function brancheLignes() {
@@ -111,22 +140,85 @@
     });
   }
 
+  /* ---------------------------------------------------------------- Règlement */
+
+  function modeReglement() {
+    var r = document.querySelector('input[name="reglement"]:checked');
+    return r ? r.value : "comptoir";
+  }
+
+  function carteDisponible() {
+    return !!(window.PAIEMENT && window.PAIEMENT.actif());
+  }
+
+  function majCta() {
+    var cta = el("cart-envoyer");
+    if (!cta) { return; }
+    var carte = modeReglement() === "carte" && carteDisponible();
+
+    cta.textContent = carte
+      ? "Payer " + euros(totalTtc()) + " en ligne"
+      : "Envoyer la demande de retrait";
+
+    var note = el("cart-cta-note");
+    if (note) {
+      note.textContent = carte
+        ? "Vous passerez sur la page de paiement sécurisée du magasin."
+        : "Aucun prélèvement en ligne — règlement au comptoir.";
+    }
+  }
+
+  /* L'option carte reste affichee meme sans passerelle : elle dit pourquoi
+     elle est indisponible, au lieu de disparaitre sans explication. */
+  function branchePaiement() {
+    var option = document.querySelector('[data-pay-online]');
+    var radio = option ? option.querySelector('input[name="reglement"]') : null;
+    var note = el("pay-note");
+
+    if (option && radio && !carteDisponible()) {
+      radio.disabled = true;
+      option.classList.add("is-off");
+      if (note) {
+        note.textContent = "Le magasin n'a pas encore branché sa passerelle de paiement. " +
+          "Le règlement se fait au comptoir, ou par téléphone au 05 62 51 80 80.";
+      }
+    } else if (option && radio) {
+      var badge = option.querySelector(".pay-badge");
+      if (badge) { badge.textContent = "Actif"; badge.classList.add("pay-badge--on"); }
+      if (note) {
+        note.textContent = "Paiement traité par " + window.PAIEMENT.prestataire() +
+          ". Le montant débité est le total indicatif TTC ; la remise professionnelle " +
+          "est régularisée au comptoir.";
+      }
+    }
+
+    document.querySelectorAll('input[name="reglement"]').forEach(function (r) {
+      r.addEventListener("change", majCta);
+    });
+  }
+
   /* ---------------------------------------------------------------- Récapitulatif */
 
-  function recapTexte(donnees) {
-    var ttc = lignes.reduce(function (s, l) { return s + l.prix * l.qte; }, 0);
+  function articlesRecap() {
+    return lignes.map(function (l) {
+      return { nom: l.p.nom, vol: l.vol, qte: l.qte, total: l.prix * l.qte };
+    });
+  }
+
+  function recapTexte(d, articles, ttc) {
     var out = ["Demande de retrait — Zolpan Tarbes", ""];
-    if (donnees) {
-      out.push("Nom : " + donnees.nom);
-      out.push("Téléphone : " + donnees.tel);
-      if (donnees.email) { out.push("E-mail : " + donnees.email); }
-      out.push("Retrait : " + donnees.retrait);
-      if (donnees.note) { out.push("Précisions : " + donnees.note); }
+    if (d) {
+      out.push("Nom : " + d.nom);
+      out.push("Téléphone : " + d.tel);
+      if (d.email) { out.push("E-mail : " + d.email); }
+      out.push("Retrait : " + d.retrait);
+      out.push("Règlement : " + (d.reglement === "carte" ? "carte bancaire en ligne" : "au comptoir"));
+      if (d.note) { out.push("Précisions : " + d.note); }
       out.push("");
     }
     out.push("Articles :");
-    lignes.forEach(function (l) {
-      out.push("- " + l.qte + " × " + l.p.nom + " (" + l.vol + ") — " + euros(l.prix * l.qte));
+    articles.forEach(function (a) {
+      out.push("- " + a.qte + " × " + a.nom + " (" + a.vol + ") — " + euros(a.total));
     });
     out.push("");
     out.push("Total TTC indicatif : " + euros(ttc));
@@ -136,16 +228,15 @@
     return out.join("\n");
   }
 
-  function recapHtml(donnees) {
-    var ttc = lignes.reduce(function (s, l) { return s + l.prix * l.qte; }, 0);
-    var rows = lignes.map(function (l) {
-      return '<li><span>' + l.qte + ' × ' + esc(l.p.nom) + ' <em>(' + esc(l.vol) + ')</em></span>' +
-             '<strong>' + euros(l.prix * l.qte) + '</strong></li>';
+  function recapHtml(articles, ttc, d) {
+    var rows = articles.map(function (a) {
+      return '<li><span>' + a.qte + ' × ' + esc(a.nom) + ' <em>(' + esc(a.vol) + ')</em></span>' +
+             '<strong>' + euros(a.total) + '</strong></li>';
     }).join("");
     return '<ul class="ok-lignes">' + rows + '</ul>' +
       '<p class="ok-total"><span>Total TTC indicatif</span><strong>' + euros(ttc) + '</strong></p>' +
-      (donnees ? '<p class="ok-coord">' + esc(donnees.nom) + ' · ' + esc(donnees.tel) +
-        (donnees.email ? ' · ' + esc(donnees.email) : '') + '</p>' : '');
+      (d ? '<p class="ok-coord">' + esc(d.nom) + ' · ' + esc(d.tel) +
+        (d.email ? ' · ' + esc(d.email) : '') + '</p>' : '');
   }
 
   /* ------------------------------------------------------------------ Envoi */
@@ -159,6 +250,7 @@
       email: String(d.get("email") || "").trim(),
       retrait: String(d.get("retrait") || ""),
       note: String(d.get("note") || "").trim(),
+      reglement: modeReglement(),
       consent: d.get("consent") === "on"
     };
   }
@@ -170,6 +262,13 @@
     if (msg) { e.scrollIntoView({ block: "center", behavior: "smooth" }); }
   }
 
+  function alerte(msg) {
+    var a = el("cart-alerte");
+    if (!a) { return; }
+    a.textContent = msg || "";
+    a.hidden = !msg;
+  }
+
   function valide(d) {
     if (!d.nom || d.nom.length < 2) { return "Indiquez un nom, même un prénom suffit."; }
     var chiffres = d.tel.replace(/\D/g, "");
@@ -177,21 +276,26 @@
     if (d.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email)) { return "L'e-mail ne semble pas valide. Laissez-le vide si vous préférez."; }
     if (!d.consent) { return "Cochez la case d'accord pour que le magasin puisse traiter la demande."; }
     if (!lignes.length) { return "Le panier est vide."; }
+    if (d.reglement === "carte" && !carteDisponible()) {
+      return "Le paiement en ligne n'est pas encore activé. Choisissez le règlement au comptoir.";
+    }
     /* Garde-fou metier : un total nul ou negatif est refuse, quelle que soit
        la forme du panier. Les prix sont relus dans le catalogue a chaque
        lecture, donc un stockage modifie ne change pas le total. */
-    var ttc = lignes.reduce(function (s, l) { return s + l.prix * l.qte; }, 0);
+    var ttc = totalTtc();
     if (!(ttc > 0)) { return "Le panier ne contient aucun article valable."; }
     return "";
   }
 
-  function charge(d) {
+  function charge(d, ref) {
     return {
       magasin: "Zolpan Tarbes",
       source: "panier-web",
+      reference: ref || null,
       envoye_le: new Date().toISOString(),
       client: { nom: d.nom, telephone: d.tel, email: d.email || null },
       retrait: d.retrait,
+      reglement: d.reglement,
       note: d.note || null,
       articles: lignes.map(function (l) {
         return {
@@ -204,71 +308,126 @@
           total_ttc: +(l.prix * l.qte).toFixed(2)
         };
       }),
-      total_ttc: +lignes.reduce(function (s, l) { return s + l.prix * l.qte; }, 0).toFixed(2),
+      total_ttc: +totalTtc().toFixed(2),
       /* Le prix affiche est indicatif : le magasin refait le calcul au
          comptoir. Aucun montant envoye par le navigateur ne fait foi. */
       prix_a_confirmer: true,
-      recapitulatif: recapTexte(d)
+      recapitulatif: recapTexte(d, articlesRecap(), totalTtc())
     };
   }
 
-  function confirme(d, envoye) {
+  function gardeBrouillon(d, ref) {
+    try {
+      window.localStorage.setItem(CLE_BROUILLON, JSON.stringify(charge(d, ref)));
+    } catch (e) { /* mode prive : le retour de paiement perdra le recap */ }
+  }
+
+  function litBrouillon() {
+    try {
+      var brut = window.localStorage.getItem(CLE_BROUILLON);
+      return brut ? JSON.parse(brut) : null;
+    } catch (e) { return null; }
+  }
+
+  function oublieBrouillon() {
+    try { window.localStorage.removeItem(CLE_BROUILLON); } catch (e) { /* rien */ }
+  }
+
+  function boutonCopie(actions, texte, libelle) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn btn--outline";
+    b.textContent = libelle;
+    b.addEventListener("click", function () {
+      var fait = function () {
+        b.textContent = "Copié";
+        setTimeout(function () { b.textContent = libelle; }, 2200);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(texte).then(fait, fait);
+      } else {
+        var ta = document.createElement("textarea");
+        ta.value = texte;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (e) { /* rien de mieux a faire */ }
+        document.body.removeChild(ta);
+        fait();
+      }
+    });
+    actions.appendChild(b);
+  }
+
+  /* etats : "prepare" (rien n'est parti), "envoye" (POST accepte),
+     "paye" (retour de la page de paiement). */
+  function confirme(etat, d, articles, ttc) {
     el("cart").hidden = true;
     el("cart-vide").hidden = true;
+    var steps = el("cart-steps");
+    if (steps) { steps.hidden = true; }
+
     var ok = el("cart-ok");
     ok.hidden = false;
 
     var titre = ok.querySelector("h2");
     var txt = el("cart-ok-txt");
     var actions = ok.querySelector(".cart-ok-actions");
+    actions.innerHTML = "";
 
-    if (envoye) {
+    if (etat === "envoye") {
       titre.textContent = "Demande envoyée";
       txt.textContent = "Le magasin a reçu votre demande et vous rappelle au " +
-        d.tel + " pour confirmer la disponibilité et le créneau de retrait.";
-      actions.innerHTML =
-        '<a class="btn" href="catalogue.html">Retour au catalogue</a>' +
-        '<a class="btn btn--outline" href="tel:+33562518080">Appeler le magasin</a>';
+        d.tel + " pour confirmer la disponibilité et le créneau de retrait. " +
+        "Le règlement se fait au comptoir.";
+      var a1 = document.createElement("a");
+      a1.className = "btn";
+      a1.href = "catalogue.html";
+      a1.textContent = "Retour au catalogue";
+      actions.appendChild(a1);
+      var a2 = document.createElement("a");
+      a2.className = "btn btn--outline";
+      a2.href = "tel:+33562518080";
+      a2.textContent = "Appeler le magasin";
+      actions.appendChild(a2);
       window.PANIER.vider();
+    }
+
+    if (etat === "paye") {
+      titre.textContent = "Paiement enregistré";
+      txt.textContent = "Le prestataire a validé le règlement. Il reste une chose : " +
+        "envoyer ce récapitulatif au magasin pour qu'il prépare le retrait.";
+      var mail = document.createElement("a");
+      mail.className = "btn";
+      mail.href = "mailto:?subject=" + encodeURIComponent("Commande payée — " + (d ? d.nom : "")) +
+        "&body=" + encodeURIComponent(recapTexte(d, articles, ttc));
+      mail.textContent = "Envoyer le récapitulatif";
+      actions.appendChild(mail);
+      boutonCopie(actions, recapTexte(d, articles, ttc), "Copier le récapitulatif");
+      var tel = document.createElement("a");
+      tel.className = "btn btn--outline";
+      tel.href = "tel:+33562518080";
+      tel.textContent = "05 62 51 80 80";
+      actions.appendChild(tel);
     } else {
       titre.textContent = "Votre demande est prête";
       txt.textContent = "Aucun serveur d'envoi n'est branché sur cette page : " +
         "rien n'a encore été transmis. Envoyez le récapitulatif par e-mail, " +
         "ou appelez directement le magasin.";
-      actions.innerHTML =
-        '<a class="btn" id="ok-mail" href="#">Envoyer par e-mail</a>' +
-        '<button type="button" class="btn btn--outline" id="ok-copie">Copier le récapitulatif</button>' +
-        '<a class="btn btn--outline" href="tel:+33562518080">05 62 51 80 80</a>';
-
-      var corps = encodeURIComponent(recapTexte(d));
-      var sujet = encodeURIComponent("Demande de retrait — " + d.nom);
-      var mail = document.getElementById("ok-mail");
-      if (mail) { mail.href = "mailto:?subject=" + sujet + "&body=" + corps; }
-
-      var copie = document.getElementById("ok-copie");
-      if (copie) {
-        copie.addEventListener("click", function () {
-          var t = recapTexte(d);
-          var fait = function () {
-            copie.textContent = "Copié";
-            setTimeout(function () { copie.textContent = "Copier le récapitulatif"; }, 2200);
-          };
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(t).then(fait, fait);
-          } else {
-            var ta = document.createElement("textarea");
-            ta.value = t;
-            document.body.appendChild(ta);
-            ta.select();
-            try { document.execCommand("copy"); } catch (e) { /* rien de mieux à faire */ }
-            document.body.removeChild(ta);
-            fait();
-          }
-        });
-      }
+      var m = document.createElement("a");
+      m.className = "btn";
+      m.href = "mailto:?subject=" + encodeURIComponent("Demande de retrait — " + d.nom) +
+        "&body=" + encodeURIComponent(recapTexte(d, articles, ttc));
+      m.textContent = "Envoyer par e-mail";
+      actions.appendChild(m);
+      boutonCopie(actions, recapTexte(d, articles, ttc), "Copier le récapitulatif");
+      var t = document.createElement("a");
+      t.className = "btn btn--outline";
+      t.href = "tel:+33562518080";
+      t.textContent = "05 62 51 80 80";
+      actions.appendChild(t);
     }
 
-    el("cart-ok-recap").innerHTML = recapHtml(d);
+    el("cart-ok-recap").innerHTML = recapHtml(articles, ttc, d);
     ok.scrollIntoView({ block: "start", behavior: "smooth" });
   }
 
@@ -283,9 +442,41 @@
     var form = el("cart-form");
     var endpoint = (form.getAttribute("data-endpoint") || "").trim();
     var btn = el("cart-envoyer");
+    var ttc = totalTtc();
 
+    /* --- Carte bancaire : on part sur la page du prestataire. Le
+       recapitulatif est garde en local pour etre reaffiche au retour. --- */
+    if (d.reglement === "carte" && carteDisponible()) {
+      var ref = window.PAIEMENT.reference();
+      var url = window.PAIEMENT.lien(ttc, ref);
+      gardeBrouillon(d, ref);
+
+      if (!endpoint) {
+        window.location.href = url;
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Ouverture du paiement…";
+      fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(charge(d, ref))
+      }).then(function (r) {
+        if (!r.ok) { throw new Error("HTTP " + r.status); }
+        window.location.href = url;
+      }).catch(function (err) {
+        erreur("La commande n'a pas pu être enregistrée (" + err.message + "). " +
+          "Le panier est conservé : réessayez, ou appelez le 05 62 51 80 80.");
+        btn.disabled = false;
+        majCta();
+      });
+      return;
+    }
+
+    /* --- Comptoir : rien n'est debite, la demande part telle quelle. --- */
     if (!endpoint) {
-      confirme(d, false);
+      confirme("prepare", d, articlesRecap(), ttc);
       return;
     }
 
@@ -295,22 +486,74 @@
     fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify(charge(d))
+      body: JSON.stringify(charge(d, null))
     }).then(function (r) {
       if (!r.ok) { throw new Error("HTTP " + r.status); }
-      confirme(d, true);
+      confirme("envoye", d, articlesRecap(), ttc);
     }).catch(function (err) {
       erreur("L'envoi a échoué (" + err.message + "). Le panier est conservé : " +
         "réessayez, ou appelez le 05 62 51 80 80.");
     }).then(function () {
       btn.disabled = false;
-      btn.textContent = "Envoyer la demande de retrait";
+      majCta();
     });
+  }
+
+  /* --------------------------------------------------- Retour de paiement */
+
+  function retourPaiement() {
+    var p = new URLSearchParams(window.location.search).get("paiement");
+    if (!p) { return; }
+
+    var propre = function () {
+      try { window.history.replaceState({}, "", window.location.pathname); } catch (e) { /* rien */ }
+    };
+
+    if (p === "ko") {
+      alerte("Le paiement n'a pas abouti. Le panier est intact : réessayez, " +
+        "ou choisissez le règlement au comptoir.");
+      propre();
+      return;
+    }
+
+    if (p !== "ok") { return; }
+
+    var brouillon = litBrouillon();
+    var articles;
+    var ttc;
+    var coord = null;
+
+    if (brouillon && Array.isArray(brouillon.articles) && brouillon.articles.length) {
+      articles = brouillon.articles.map(function (a) {
+        return { nom: a.produit, vol: a.conditionnement, qte: a.quantite, total: a.total_ttc };
+      });
+      ttc = brouillon.total_ttc;
+      coord = {
+        nom: (brouillon.client && brouillon.client.nom) || "",
+        tel: (brouillon.client && brouillon.client.telephone) || "",
+        email: (brouillon.client && brouillon.client.email) || ""
+      };
+    } else if (lignes.length) {
+      articles = articlesRecap();
+      ttc = totalTtc();
+    } else {
+      alerte("Le paiement a été interrompu avant l'enregistrement du panier. " +
+        "Appelez le magasin au 05 62 51 80 80 avec votre référence de paiement.");
+      propre();
+      return;
+    }
+
+    confirme("paye", coord, articles, ttc);
+    oublieBrouillon();
+    window.PANIER.vider();
+    propre();
   }
 
   function demarre() {
     if (!window.CATALOGUE || !window.PANIER) { return; }
     rend();
+    branchePaiement();
+    majCta();
 
     el("cart-vider").addEventListener("click", function () {
       if (window.confirm("Vider le panier ?")) { window.PANIER.vider(); rend(); }
@@ -322,6 +565,8 @@
     window.addEventListener("storage", function (ev) {
       if (ev.key === "zolpan-panier-v1") { rend(); }
     });
+
+    retourPaiement();
   }
 
   if (document.readyState === "loading") {
