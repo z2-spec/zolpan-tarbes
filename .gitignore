@@ -1,0 +1,12 @@
+# Outils locaux, jamais publies
+outils/serve-local.ps1
+
+# Systeme
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Editeurs
+.vscode/
+.idea/
+*.swp
