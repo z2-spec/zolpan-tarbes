@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 72" role="img" aria-label="Tollens">
+  <title>Tollens</title>
+  <g fill="none" stroke="#1b2a5e" stroke-width="7" stroke-linecap="round">
+    <path d="M8 20h44"/>
+    <path d="M8 36h32"/>
+    <path d="M8 52h20"/>
+  </g>
+  <circle cx="52" cy="52" r="4.6" fill="#1b2a5e"/>
+  <text x="74" y="44" font-family="Arial, Helvetica, sans-serif" font-size="31" font-weight="700" letter-spacing="2.6" fill="#1b2a5e">TOLLENS</text>
+  <text x="76" y="60" font-family="Arial, Helvetica, sans-serif" font-size="9.5" font-weight="600" letter-spacing="3.2" fill="#5a6280">PEINTURES · DEPUIS 1748</text>
+</svg>

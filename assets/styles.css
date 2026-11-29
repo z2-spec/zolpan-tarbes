@@ -2768,3 +2768,404 @@ a.pdv-phone:hover { text-decoration: underline; }
   .finish-strip img { height: 96px; }
   .finish-strip figcaption { opacity: 1; transform: none; padding: 20px 8px 7px; font-size: .58rem; }
 }
+
+/* ==========================================================================
+   30. ACCUEIL — REFONTE D'AGENCEMENT
+   Preuves chiffrees, deux enseignes, produits et services en page d'accueil,
+   barre d'action mobile, fil d'Ariane, cibles tactiles.
+   ========================================================================== */
+
+/* ---------- 30.1 Preuves chiffrees ---------- */
+.proofs {
+  background: var(--green-600);
+  color: #fff;
+  border-top: 1px solid rgba(255,255,255,.16);
+}
+.proofs-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: rgba(255,255,255,.2);
+}
+.proof {
+  background: var(--green-600);
+  padding: clamp(24px, 3.2vw, 38px) clamp(16px, 2vw, 28px);
+  display: grid;
+  align-content: start;
+  gap: 6px;
+}
+.proof .n {
+  font-size: clamp(2rem, 3.9vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -.045em;
+  line-height: .95;
+  font-variant-numeric: tabular-nums;
+}
+.proof .n sup {
+  font-size: .36em;
+  font-weight: 700;
+  letter-spacing: 0;
+  vertical-align: super;
+  margin-left: 3px;
+  color: var(--green-100);
+}
+.proof .t {
+  font-size: .78rem;
+  line-height: 1.4;
+  color: #eaf6ef;
+  font-weight: 600;
+  max-width: 20ch;
+}
+.proofs-src {
+  padding: 13px 0 16px;
+  font-size: .72rem;
+  color: #c8e6d5;
+  line-height: 1.5;
+}
+
+/* ---------- 30.2 Deux enseignes ---------- */
+.brands { background: var(--paper); }
+.brands-grid {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: clamp(22px, 4vw, 56px);
+  align-items: center;
+  padding: clamp(26px, 3.4vw, 40px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--soft);
+}
+.brand-tile { display: grid; gap: 12px; justify-items: start; }
+.brand-tile img { height: clamp(34px, 4.4vw, 46px); width: auto; }
+.brand-tile p { font-size: .88rem; color: var(--muted); line-height: 1.6; max-width: 30ch; }
+.brand-plus {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--green-700);
+  display: grid;
+  place-items: center;
+  font-size: 1.15rem;
+  font-weight: 700;
+  flex: none;
+}
+
+/* ---------- 30.3 Cartes cliquables ---------- */
+a.card { color: inherit; text-decoration: none; }
+a.card .card-go {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: .8rem;
+  font-weight: 700;
+  color: var(--green-700);
+}
+a.card .card-go svg { width: 14px; height: 14px; transition: transform .2s var(--ease); }
+a.card:hover .card-go svg { transform: translateX(3px); }
+
+/* ---------- 30.4 Barre d'action mobile ---------- */
+.actionbar { display: none; }
+
+/* ---------- 30.5 Fil d'Ariane ---------- */
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding-block: 16px;
+  font-size: .78rem;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+}
+.crumbs a { color: var(--muted); text-decoration: none; }
+.crumbs a:hover { color: var(--green-700); text-decoration: underline; }
+.crumbs .sep { color: var(--muted-2); }
+.crumbs [aria-current="page"] { color: var(--ink); font-weight: 600; }
+
+/* ---------- 30.6 Horaires et contact fusionnes ---------- */
+.hours-contact {
+  display: grid;
+  grid-template-columns: 1.05fr .95fr;
+  gap: clamp(20px, 3vw, 34px);
+  align-items: start;
+}
+
+/* ---------- 30.7 Voisins : distance et itineraire ---------- */
+.nearby-item { text-decoration: none; color: inherit; }
+.nearby-item .n-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+}
+.nearby-item .n-dist {
+  font-size: .76rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.nearby-item .n-dist strong { color: var(--ink-soft); font-weight: 700; }
+.nearby-item .n-tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+}
+.nearby-item .n-tel {
+  font-size: .8rem;
+  font-weight: 700;
+  color: var(--green-700);
+  white-space: nowrap;
+  text-decoration: none;
+}
+.nearby-item .n-tel:hover { text-decoration: underline; }
+
+/* ---------- 30.8 Legendes et mentions ---------- */
+.finish-strip figcaption { font-size: .72rem; letter-spacing: .03em; }
+.map-photo-note { font-size: .68rem; letter-spacing: .03em; }
+
+/* ---------- 30.9 Responsive ---------- */
+@media (max-width: 900px) {
+  .proofs-grid { grid-template-columns: repeat(2, 1fr); }
+  .brands-grid { grid-template-columns: 1fr; justify-items: start; gap: 22px; }
+  .brand-plus { transform: rotate(90deg); }
+  .hours-contact { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 768px) {
+  .hero { padding-block: clamp(30px, 6vw, 44px); }
+  .hero-grid { grid-template-columns: 1fr; gap: 22px; }
+  .hero-copy { gap: 18px; }
+  .store-card { display: none; }
+  .hero-quick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    align-items: center;
+    font-size: .84rem;
+    color: #b3bbb5;
+    padding-top: 4px;
+  }
+  .hero-quick svg { width: 14px; height: 14px; flex: none; }
+  .hero-quick span { display: inline-flex; align-items: center; gap: 6px; }
+
+  .actionbar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 90;
+    padding: 9px 12px calc(9px + env(safe-area-inset-bottom));
+    background: rgba(11,13,11,.94);
+    border-top: 1px solid rgba(255,255,255,.12);
+    backdrop-filter: blur(12px);
+  }
+  .actionbar a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 46px;
+    border-radius: 10px;
+    font-size: .88rem;
+    font-weight: 700;
+    text-decoration: none;
+    color: #fff;
+    background: var(--green-600);
+  }
+  .actionbar a + a {
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.18);
+  }
+  .actionbar svg { width: 16px; height: 16px; }
+  body { padding-bottom: 72px; }
+
+  .nav a, .mobile-menu a, .footer-col a, .footer-bottom a, .crumbs a,
+  .nearby-item, .nearby-item .n-tel, .map-tabs button, .btn,
+  .header-phone, .header-devis, .mega-panel a, .mega summary {
+    min-height: 44px;
+  }
+  .nearby-item .n-tel { display: inline-flex; align-items: center; }
+  .crumbs { font-size: .82rem; }
+  .nearby-item { flex-wrap: wrap; gap: 8px 12px; }
+  .nearby-item .n-tools { width: 100%; justify-content: space-between; }
+}
+
+@media (max-width: 560px) {
+  .proof { padding: 18px 14px; }
+  .proof .n { font-size: 1.85rem; }
+  .proof .t { font-size: .72rem; }
+  .finish-strip figcaption {
+    opacity: 1;
+    transform: none;
+    padding: 20px 8px 7px;
+    font-size: .72rem;
+  }
+  .finish-strip img { height: 104px; }
+}
+
+/* La fiche rapide du hero n'existe pas en desktop. */
+.hero-quick { display: none; }
+
+/* ---------- 30.10 Ajustements de structure ---------- */
+.nearby-item .n-name {
+  font-size: .95rem;
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: none;
+}
+.nearby-item .n-name:hover { color: var(--green-700); text-decoration: underline; }
+.nearby-item .n-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+.nearby-item .n-arrow svg { width: 16px; height: 16px; }
+
+/* L'ancien bandeau .stats n'est plus utilise sur l'accueil ; il reste defini
+   pour les pages qui pourraient le reprendre. */
+
+/* ---------- 30.11 Bande des enseignes, version compacte ---------- */
+.brands { padding-block: clamp(42px, 5.4vw, 72px); }
+.brands-head {
+  display: grid;
+  gap: 10px;
+  max-width: 620px;
+  margin-bottom: clamp(22px, 3vw, 32px);
+}
+.brands-head h2 { font-size: clamp(1.5rem, 2.6vw, 2.05rem); }
+.brands-head p { font-size: .95rem; color: var(--muted); line-height: 1.6; max-width: 56ch; }
+
+/* ---------- 30.12 Corrections de cascade (bloc final, gagne par ordre) ---------- */
+@media (max-width: 768px) {
+  /* .hero-quick est declaree display:none plus haut dans le fichier :
+     la regle mobile doit gagner avec une specificite superieure. */
+  .hero .hero-quick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    align-items: center;
+    font-size: .84rem;
+    color: #b3bbb5;
+    padding-top: 4px;
+  }
+  .hero .hero-quick svg { width: 14px; height: 14px; flex: none; }
+  .hero .hero-quick span { display: inline-flex; align-items: center; gap: 6px; }
+
+  /* Cibles tactiles : min-height ne s'applique qu'aux boites flex. */
+  .header-phone,
+  .header-devis,
+  .brand,
+  .nearby-item .n-name,
+  .nearby-item .n-arrow,
+  .footer-bottom .legal a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .nearby-item .n-arrow { min-width: 44px; justify-content: flex-end; }
+  .brand-sub { font-size: .7rem; }
+  .map-photo-note { font-size: .72rem; }
+}
+
+/* ---------- 30.13 Cibles tactiles, passe finale ---------- */
+@media (max-width: 768px) {
+  .site-footer .footer-col a,
+  .site-footer .footer-bottom a,
+  .site-footer .legal a,
+  .header-actions .header-phone,
+  .header-actions .header-devis {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    line-height: 1.3;
+  }
+  .site-footer .footer-col li { margin-bottom: 2px; }
+  .mega-kicker { font-size: .7rem; }
+}
+
+/* ---------- 30.14 Fil d'Ariane : variantes ---------- */
+/* Dans le panneau lateral des plans 3D, le fil d'Ariane n'a pas besoin de
+   son trait de separation : le panneau a deja sa bordure basse. */
+.crumbs--tight {
+  padding-block: 0;
+  border-bottom: 0;
+  margin-bottom: 12px;
+}
+/* Sur les pages legales, le fil d'Ariane porte le retrait haut de la page. */
+.crumbs--legal {
+  padding-block: clamp(26px, 4vw, 40px) 0;
+  border-bottom: 0;
+}
+.crumbs--legal + .legal-doc { padding-top: clamp(16px, 2.2vw, 26px); }
+
+/* ---------- 30.15 Les deux enseignes dans le pied de page ---------- */
+.footer-tollens {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  margin-top: 18px;
+}
+.footer-tollens img {
+  height: 40px;
+  width: auto;
+  /* Le lockup Tollens est bleu nuit sur fond transparent : sur le pied noir,
+     un pastille claire le rend lisible sans alterer le logo. */
+  background: #fff;
+  padding: 8px 13px;
+  border-radius: 8px;
+}
+.footer-tollens span {
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #7e8781;
+  line-height: 1.4;
+  max-width: 16ch;
+}
+/* Le nom de marque reste lisible sur le pied, quelle que soit la page. */
+.site-footer .brand-name { color: #fff; }
+.site-footer .brand-sub { color: #7e8781; }
+
+/* Pied compact des pages legales : la marque et l'enseigne, rien de plus. */
+.footer-mini {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px 28px;
+  padding-bottom: 22px;
+}
+.footer-mini .footer-tollens { margin-top: 0; }
+
+/* Le logo Tollens de la bande d'accueil merite d'etre vu. */
+.brand-tile img { height: clamp(46px, 6.4vw, 68px); }
+
+@media (max-width: 560px) {
+  .footer-tollens img { height: 34px; padding: 6px 10px; }
+  .footer-tollens span { font-size: .64rem; }
+  .brand-tile img { height: 44px; }
+}
+
+/* ---------- 30.16 Plans 3D : le panneau lateral tient sa hauteur ---------- */
+/* Le fil d'Ariane a rallonge la tete du panneau : sans flex:none, elle se
+   comprime et son haut passe sous la decoupe. Le nom et l'adresse de chaque
+   magasin etaient sur la meme ligne, colles l'un a l'autre. */
+.m3d-side-head { flex: none; }
+.m3d-side-foot { flex: none; }
+.m3d-item-name,
+.m3d-item-addr { display: block; }
+.m3d-item-name { line-height: 1.3; }
+
+@media (max-width: 900px) {
+  .m3d-side-head { padding: 18px 16px 12px; }
+  .m3d-side-head h1 { font-size: 1.18rem; }
+  .m3d-side-head p { font-size: .78rem; margin-bottom: 12px; }
+  .m3d-brands { margin-bottom: 10px; }
+}

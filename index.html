@@ -304,6 +304,15 @@
           Itinéraire
         </a>
       </div>
+
+      <!-- Reprise compacte de la fiche magasin : la carte complete est
+           masquee sous 768 px, ces deux lignes prennent le relais. -->
+      <p class="hero-quick">
+        <span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          Chemin de Cognac, 65000 Tarbes
+        </span>
+      </p>
     </div>
 
     <aside class="store-card" aria-label="Fiche du magasin">
@@ -366,26 +375,186 @@
   </div>
 </section>
 
-<!-- ===================== BANDEAU CHIFFRES ===================== -->
-<section class="stats" aria-label="Informations clés">
+<!-- ===================== PREUVES CHIFFREES ===================== -->
+<section class="proofs" aria-label="Le réseau en chiffres">
   <div class="wrap">
-    <div class="stats-grid">
-      <div class="stat">
-        <div class="v">7h30</div>
-        <div class="l">Ouverture du lundi au vendredi</div>
+    <div class="proofs-grid">
+      <div class="proof">
+        <div class="n">283</div>
+        <div class="t">points de vente en France et à l'étranger</div>
       </div>
-      <div class="stat">
-        <div class="v">05 62 51 80 80</div>
-        <div class="l">Ligne directe du magasin</div>
+      <div class="proof">
+        <div class="n">249</div>
+        <div class="t">magasins distribuent aussi Tollens</div>
       </div>
-      <div class="stat">
-        <div class="v">Chemin de Cognac</div>
-        <div class="l">65000 Tarbes</div>
+      <div class="proof">
+        <div class="n">79</div>
+        <div class="t">teintes RAL classic au nuancier du magasin</div>
       </div>
-      <div class="stat">
-        <div class="v">Fabrication française</div>
-        <div class="l">Peintures Zolpan</div>
+      <div class="proof">
+        <div class="n">5</div>
+        <div class="t">magasins du réseau à moins d'une heure de Tarbes</div>
       </div>
+    </div>
+    <p class="proofs-src">
+      Réseau Zolpan et Tollens, relevé de novembre 2026. Teintes RAL classic
+      disponibles à la mise à la teinte sur place.
+    </p>
+  </div>
+</section>
+
+<!-- ===================== DEUX ENSEIGNES ===================== -->
+<section class="brands" id="enseignes">
+  <div class="wrap">
+    <div class="brands-head">
+      <span class="eyebrow">Deux enseignes</span>
+      <h2>Zolpan et Tollens, au même comptoir.</h2>
+      <p>
+        Deux nuanciers, deux gammes, un seul interlocuteur — et le double de
+        références disponibles sans commande.
+      </p>
+    </div>
+
+    <div class="brands-grid">
+      <div class="brand-tile">
+        <img src="assets/logo-zolpan.svg" alt="Zolpan" width="260" height="72" loading="lazy" decoding="async">
+        <p>
+          Peintures intérieures et façade, revêtements murs et sols,
+          préparation et outillage. La gamme complète du réseau.
+        </p>
+      </div>
+
+      <div class="brand-plus" aria-hidden="true">+</div>
+
+      <div class="brand-tile">
+        <img src="assets/logo-tollens.svg" alt="Tollens" width="280" height="72" decoding="async">
+        <p>
+          La maison Tollens depuis 1748. Ses nuanciers et ses finitions
+          complètent le catalogue Zolpan, sans changer d'adresse.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PRODUITS ===================== -->
+<section class="section section--soft" id="produits">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Produits</span>
+      <h2>Ce que vous trouvez en rayon.</h2>
+      <p class="lede">
+        Trois entrées, tout le catalogue. Le détail des douze familles est sur
+        la page Produits.
+      </p>
+    </div>
+
+    <div class="grid grid--3">
+      <a class="card" href="gammes.html#catalogue">
+        <span class="card-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2Z"/><path d="M7 3v18"/><path d="M11 8h5M11 12h5M11 16h3"/></svg>
+        </span>
+        <h3>Peintures</h3>
+        <p>
+          Mat, satiné, velours, laqué. Intérieur, façade, boiseries et métal.
+          La teinte est préparée sur place, à la demande.
+        </p>
+        <span class="card-go">
+          Voir les gammes
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </span>
+      </a>
+
+      <a class="card" href="gammes.html#gammes">
+        <span class="card-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 9v12"/></svg>
+        </span>
+        <h3>Revêtements murs et sols</h3>
+        <p>
+          Toiles de verre, papiers peints, sols souples et résines. De quoi
+          couvrir un mur abîmé avant de le peindre, ou refaire une pièce.
+        </p>
+        <span class="card-go">
+          Voir les familles
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </span>
+      </a>
+
+      <a class="card" href="gammes.html#catalogue">
+        <span class="card-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6 4 4"/><path d="M3 21v-3l10-10a2.8 2.8 0 0 1 4 4L7 22H4a1 1 0 0 1-1-1Z"/></svg>
+        </span>
+        <h3>Préparation et outillage</h3>
+        <p>
+          Enduits, primaires, sous-couches, abrasifs, rouleaux, pinceaux et
+          bâches. Le matériel du chantier, à côté de la peinture.
+        </p>
+        <span class="card-go">
+          Voir l'outillage
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== SERVICES ===================== -->
+<section class="section" id="services">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Au magasin</span>
+      <h2>Ce qui ne s'achète pas en ligne.</h2>
+      <p class="lede">
+        Le conseil, la mise à la teinte et la reprise des pots entamés se font
+        au comptoir, pas dans un panier.
+      </p>
+    </div>
+
+    <div class="grid grid--3">
+      <a class="card" href="colorimetrie.html#simulateur">
+        <span class="card-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="2.5"/><circle cx="19" cy="13" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="10" cy="19" r="2.5"/></svg>
+        </span>
+        <h3>Mise à la teinte</h3>
+        <p>
+          Un RAL, un nuancier concurrent, un bout de mur à retrouver : la
+          teinte est reproduite sur place, en quelques minutes.
+        </p>
+        <span class="card-go">
+          Ouvrir le simulateur
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </span>
+      </a>
+
+      <a class="card" href="services.html#technique">
+        <span class="card-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg>
+        </span>
+        <h3>Récupération de déchets</h3>
+        <p>
+          Les pots entamés, les fonds de bidon et les emballages vides sont
+          repris au magasin. Rien ne part à la benne.
+        </p>
+        <span class="card-go">
+          Comment ça marche
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </span>
+      </a>
+
+      <a class="card" href="services.html#pros">
+        <span class="card-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/></svg>
+        </span>
+        <h3>Conseil chantier</h3>
+        <p>
+          Un devis à chiffrer, un support qui pose problème, un délai à tenir :
+          on regarde le chantier avec vous avant la commande.
+        </p>
+        <span class="card-go">
+          Les services pros
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </span>
+      </a>
     </div>
   </div>
 </section>
@@ -569,7 +738,7 @@
       <h2>Horaires et contact.</h2>
     </div>
 
-    <div class="hours-grid">
+    <div class="hours-contact">
       <div class="hours-card">
         <h3>Ouverture</h3>
         <p style="font-size:.86rem;color:var(--muted);margin-top:4px;">Semaine coupée, pause déjeuner de 12h00 à 13h30.</p>
@@ -642,31 +811,65 @@
     </div>
 
     <div class="nearby">
-      <a class="nearby-item" href="https://www.zolpan.fr/magasins" target="_blank" rel="noopener">
+      <div class="nearby-item">
         <span class="n-city">Tarbes</span>
-        <span class="n-name">Tarbes — Kennedy</span>
-        <span class="n-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-      </a>
-      <a class="nearby-item" href="https://www.zolpan.fr/magasins" target="_blank" rel="noopener">
+        <span class="n-meta">
+          <a class="n-name" href="https://www.google.com/maps/dir/?api=1&amp;destination=Zolpan+Tarbes+Kennedy+8+rue+Patrick+Baudry+65000+Tarbes" target="_blank" rel="noopener">Tarbes — Kennedy</a>
+          <span class="n-dist"><strong>5 km</strong> · environ 4 min en voiture</span>
+        </span>
+        <span class="n-tools">
+          <a class="n-tel" href="tel:+33562933019">05 62 93 30 19</a>
+          <a class="n-arrow" href="https://www.google.com/maps/dir/?api=1&amp;destination=Zolpan+Tarbes+Kennedy+8+rue+Patrick+Baudry+65000+Tarbes" target="_blank" rel="noopener" aria-label="Itinéraire vers Tarbes Kennedy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </span>
+      </div>
+
+      <div class="nearby-item">
         <span class="n-city">Lourdes</span>
-        <span class="n-name">Zolpan Lourdes</span>
-        <span class="n-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-      </a>
-      <a class="nearby-item" href="https://www.zolpan.fr/magasins" target="_blank" rel="noopener">
+        <span class="n-meta">
+          <a class="n-name" href="https://www.google.com/maps/dir/?api=1&amp;destination=Zolpan+Lourdes+29+avenue+Alexandre+Marqui+65100+Lourdes" target="_blank" rel="noopener">Zolpan Lourdes</a>
+          <span class="n-dist"><strong>20 km</strong> · environ 17 min en voiture</span>
+        </span>
+        <span class="n-tools">
+          <a class="n-tel" href="tel:+33562942225">05 62 94 22 25</a>
+          <a class="n-arrow" href="https://www.google.com/maps/dir/?api=1&amp;destination=Zolpan+Lourdes+29+avenue+Alexandre+Marqui+65100+Lourdes" target="_blank" rel="noopener" aria-label="Itinéraire vers Lourdes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </span>
+      </div>
+
+      <div class="nearby-item">
         <span class="n-city">Lannemezan</span>
-        <span class="n-name">Zolpan Lannemezan</span>
-        <span class="n-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-      </a>
-      <a class="nearby-item" href="https://www.zolpan.fr/magasins" target="_blank" rel="noopener">
+        <span class="n-meta">
+          <a class="n-name" href="https://www.google.com/maps/dir/?api=1&amp;destination=Zolpan+Lannemezan+251+route+de+la+Barthe+65300+Lannemezan" target="_blank" rel="noopener">Zolpan Lannemezan</a>
+          <span class="n-dist"><strong>40 km</strong> · environ 34 min en voiture</span>
+        </span>
+        <span class="n-tools">
+          <a class="n-tel" href="tel:+33562981036">05 62 98 10 36</a>
+          <a class="n-arrow" href="https://www.google.com/maps/dir/?api=1&amp;destination=Zolpan+Lannemezan+251+route+de+la+Barthe+65300+Lannemezan" target="_blank" rel="noopener" aria-label="Itinéraire vers Lannemezan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </span>
+      </div>
+
+      <div class="nearby-item">
         <span class="n-city">Pau</span>
-        <span class="n-name">Zolpan Lons — Pau</span>
-        <span class="n-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-      </a>
-      <a class="nearby-item" href="https://www.zolpan.fr/magasins" target="_blank" rel="noopener">
+        <span class="n-meta">
+          <a class="n-name" href="https://www.google.com/maps/dir/?api=1&amp;destination=Zolpan+Lons+Pau+110+bis+boulevard+Charles+de+Gaulle+64140+Lons" target="_blank" rel="noopener">Zolpan Lons — Pau</a>
+          <span class="n-dist"><strong>50 km</strong> · environ 43 min en voiture</span>
+        </span>
+        <span class="n-tools">
+          <a class="n-tel" href="tel:+33559327501">05 59 32 75 01</a>
+          <a class="n-arrow" href="https://www.google.com/maps/dir/?api=1&amp;destination=Zolpan+Lons+Pau+110+bis+boulevard+Charles+de+Gaulle+64140+Lons" target="_blank" rel="noopener" aria-label="Itinéraire vers Lons, Pau"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </span>
+      </div>
+
+      <div class="nearby-item">
         <span class="n-city">Pau</span>
-        <span class="n-name">Zolpan Pau — Lescar</span>
-        <span class="n-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-      </a>
+        <span class="n-meta">
+          <a class="n-name" href="https://www.google.com/maps/dir/?api=1&amp;destination=Zolpan+Pau+Lescar+6+rue+Flandres+Dunkerque+64230+Lescar" target="_blank" rel="noopener">Zolpan Pau — Lescar</a>
+          <span class="n-dist"><strong>50 km</strong> · environ 43 min en voiture</span>
+        </span>
+        <span class="n-tools">
+          <a class="n-tel" href="tel:+33559721212">05 59 72 12 12</a>
+          <a class="n-arrow" href="https://www.google.com/maps/dir/?api=1&amp;destination=Zolpan+Pau+Lescar+6+rue+Flandres+Dunkerque+64230+Lescar" target="_blank" rel="noopener" aria-label="Itinéraire vers Pau Lescar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </span>
+      </div>
     </div>
     <div class="nearby-more">
       <a class="btn btn--outline" href="points-de-vente.html">
@@ -686,11 +889,11 @@
         <p>Appelez le magasin avant de vous déplacer : on vous dit si la référence est en stock, combien de pots il faut, et quand venir.</p>
       </div>
       <div class="cta-actions">
-        <a class="btn" href="tel:+33562518080">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.6a2 2 0 0 1-.5 2.1L8 9.6a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.8.3 1.7.5 2.6.6a2 2 0 0 1 1.7 2Z"/></svg>
-          05 62 51 80 80
+        <a class="btn" href="devis.html">Demander un devis</a>
+        <a class="btn btn--outline-light" href="https://www.google.com/maps/dir/?api=1&amp;destination=Zolpan+Tarbes+Chemin+de+Cognac+65000+Tarbes" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 22 2l-9 19-2-8-8-2Z"/></svg>
+          Itinéraire
         </a>
-        <a class="btn btn--outline-light" href="devis.html">Demander un devis</a>
       </div>
     </div>
   </div>
@@ -713,6 +916,10 @@
         <p>
           Magasin de peintures, revêtements et outillage.
           Chemin de Cognac, 65000 Tarbes — 05 62 51 80 80.
+        </p>
+        <p class="footer-tollens">
+          <img src="assets/logo-tollens-compact.svg" alt="Tollens" width="200" height="48" decoding="async">
+          <span>Distributeur au magasin</span>
         </p>
       </div>
 
@@ -759,6 +966,18 @@
     </div>
   </div>
 </footer>
+
+<!-- ===================== ACTIONS RAPIDES (MOBILE) ===================== -->
+<div class="actionbar" role="region" aria-label="Actions rapides">
+  <a href="tel:+33562518080">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.6a2 2 0 0 1-.5 2.1L8 9.6a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.8.3 1.7.5 2.6.6a2 2 0 0 1 1.7 2Z"/></svg>
+    Appeler
+  </a>
+  <a href="https://www.google.com/maps/dir/?api=1&amp;destination=Zolpan+Tarbes+Chemin+de+Cognac+65000+Tarbes" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 22 2l-9 19-2-8-8-2Z"/></svg>
+    Itinéraire
+  </a>
+</div>
 
 <script src="assets/app.js" defer></script>
 <script src="assets/minimap.js" defer></script>

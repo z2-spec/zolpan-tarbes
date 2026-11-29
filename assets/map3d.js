@@ -859,6 +859,15 @@
     applyLayer();
     if (el.searchCount) el.searchCount.textContent = STORES.length + " / " + STORES.length;
 
+    /* scrollIntoView fait aussi defiler le document : au chargement, la tete
+       du panneau lateral passait sous l'en-tete. On ne bouge que la liste. */
+    function scrollRowIntoList(row) {
+      var lr = el.list.getBoundingClientRect();
+      var rr = row.getBoundingClientRect();
+      if (rr.top < lr.top) el.list.scrollTop -= (lr.top - rr.top) + 6;
+      else if (rr.bottom > lr.bottom) el.list.scrollTop += (rr.bottom - lr.bottom) + 6;
+    }
+
     var m = /^#s-(\d+)$/.exec(location.hash);
     if (m) {
       var idx = parseInt(m[1], 10);
@@ -866,7 +875,7 @@
         centerOn(STORES[idx].la, STORES[idx].ln, 17);
         renderCard(idx);
         var row = el.list.children[idx];
-        if (row) { row.classList.add("is-on"); row.scrollIntoView({ block: "center" }); }
+        if (row) { row.classList.add("is-on"); scrollRowIntoList(row); }
       }
     } else if (tarbesIndex > -1) {
       /* Tarbes reste la porte d'entree : ligne marquee et ramenee en vue, sans
@@ -874,7 +883,7 @@
       var tr = el.list.children[tarbesIndex];
       if (tr) {
         tr.classList.add("is-on");
-        tr.scrollIntoView({ block: "center" });
+        scrollRowIntoList(tr);
       }
     }
 
