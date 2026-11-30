@@ -12,6 +12,11 @@
   var condos = [];       /* conditionnements du produit affiché */
   var choisi = 0;        /* index du conditionnement sélectionné */
 
+  /* Les fiches vitrines vivent dans p/ ; les pages de la racine dans /.
+     racine porte le prefixe a appliquer a toute URL construite ici. */
+  var racine = "";
+  var slugFiche = "";
+
   function euros(n) { return window.PANIER.euros(n); }
 
   /* Les champs produit viennent de produits-data.js. Un guillemet oublie
@@ -100,13 +105,14 @@
   function carteMini(q) {
     var a = document.createElement("article");
     a.className = "pcard pcard--mini";
+    var lien = racine + "p/" + encodeURIComponent(q.slug) + ".html";
     a.innerHTML =
-      '<a class="pcard-media" href="produit.html?p=' + encodeURIComponent(q.slug) + '">' +
-        '<img src="' + esc(q.photo) + '-480.jpg" alt="" width="480" height="270" loading="lazy" decoding="async">' +
+      '<a class="pcard-media" href="' + lien + '" aria-label="' + esc(q.nom) + '">' +
+        '<img src="' + racine + esc(q.photo) + '-480.jpg" alt="" width="480" height="270" loading="lazy" decoding="async">' +
       '</a>' +
       '<div class="pcard-body">' +
         '<p class="pcard-marque">' + esc(q.marque) + ' · ' + esc(q.finition) + '</p>' +
-        '<h3 class="pcard-nom"><a href="produit.html?p=' + encodeURIComponent(q.slug) + '">' + esc(q.nom) + '</a></h3>' +
+        '<h3 class="pcard-nom"><a href="' + lien + '">' + esc(q.nom) + '</a></h3>' +
         '<p class="pcard-prix">' + euros(window.CATALOGUE.prixMin(q)) + '<span class="pcard-ttc">TTC</span></p>' +
       '</div>';
     return a;
@@ -129,9 +135,12 @@
     autres.forEach(function (q) { box.appendChild(carteMini(q)); });
   }
 
-  /* JSON-LD Product — injecté pour la référence affichée. */
+  /* JSON-LD Product — injecté pour la référence affichée. Les fiches
+     prerendues portent deja le leur (data-fiche) : on ne double pas. */
   function injecteJsonLd() {
+    if (document.querySelector('script[type="application/ld+json"][data-fiche]')) { return; }
     var base = "https://z2-spec.github.io/zolpan-tarbes/";
+    var page = base + "p/" + p.slug + ".html";
     var offre = condos.map(function (c) {
       return {
         "@type": "Offer",
@@ -139,7 +148,7 @@
         "price": c.prix.toFixed(2),
         "priceCurrency": "EUR",
         "availability": "https://schema.org/InStock",
-        "url": base + "produit.html?p=" + p.slug,
+        "url": page,
         "seller": { "@id": base + "#magasin" }
       };
     });
@@ -170,15 +179,15 @@
           "category": (window.CATALOGUE.famille(p.famille) || {}).nom || "Peintures",
           "description": p.desc,
           "image": base + p.photo + "-1280.jpg",
-          "url": base + "produit.html?p=" + p.slug,
+          "url": page,
           "offers": offre
         },
         {
           "@type": "BreadcrumbList",
           "itemListElement": [
             { "@type": "ListItem", "position": 1, "name": "Accueil", "item": base },
-            { "@type": "ListItem", "position": 2, "name": "Catalogue", "item": base + "catalogue.html" },
-            { "@type": "ListItem", "position": 3, "name": p.nom, "item": base + "produit.html?p=" + p.slug }
+            { "@type": "ListItem", "position": 2, "name": "Catalogue", "item": base + "produits.html" },
+            { "@type": "ListItem", "position": 3, "name": p.nom, "item": page }
           ]
         }
       ]
@@ -235,8 +244,14 @@
 
   function demarre() {
     if (!window.CATALOGUE) { return; }
-    var slug = new URLSearchParams(location.search).get("p") || "";
-    p = window.CATALOGUE.parSlug[slug];
+
+    /* La fiche prerendue porte son slug sur <body data-produit>. produit.html
+       ne sert plus que de redirection, mais on accepte encore ?p= ici. */
+    racine = (document.body && document.body.getAttribute("data-racine")) || "";
+    slugFiche = (document.body && document.body.getAttribute("data-produit")) ||
+                (new URLSearchParams(location.search).get("p") || "");
+
+    p = window.CATALOGUE.parSlug[slugFiche];
 
     if (!p) {
       introuvable();
@@ -246,30 +261,21 @@
     condos = p.condos.slice();
     choisi = 0;
 
-    /* En-tête de page */
-    document.title = p.nom + " — " + esc(p.marque) + " · Zolpan Tarbes";
-    var d = document.querySelector('meta[name="description"]');
-    if (d) { d.setAttribute("content", p.desc.slice(0, 158)); }
-    var ogt = document.querySelector('meta[property="og:title"]');
-    if (ogt) { ogt.setAttribute("content", p.nom + " — Zolpan Tarbes"); }
-    var ogd = document.querySelector('meta[property="og:description"]');
-    if (ogd) { ogd.setAttribute("content", p.aspect + " · " + p.rendement + ". Retrait au comptoir du magasin de Tarbes."); }
-    var ogg = document.querySelector('meta[property="og:image"]');
-    if (ogg) { ogg.setAttribute("content", "https://z2-spec.github.io/zolpan-tarbes/" + p.photo + "-1280.jpg"); }
-    var can = document.querySelector('link[rel="canonical"]');
-    if (can) { can.setAttribute("href", "https://z2-spec.github.io/zolpan-tarbes/produit.html?p=" + p.slug); }
+    /* L'en-tete de page (titre, description, canonical, Open Graph, JSON-LD)
+       est ecrit par outils\generer-fiches.ps1 et deja present dans le HTML.
+       Ce fichier ne le reecrit pas : il ne fait que brancher l'interaction. */
 
     /* Fil d'Ariane */
     setTexte("fil-nom", p.nom);
     var fil = el("fil");
     if (fil) {
-      fil.querySelectorAll("a")[1].setAttribute("href", "catalogue.html?famille=" + p.famille);
+      fil.querySelectorAll("a")[1].setAttribute("href", racine + "produits.html#fam-" + p.famille);
     }
 
     /* Colonne visuelle */
     var img = el("pdp-img");
-    img.src = p.photo + "-800.jpg";
-    img.srcset = p.photo + "-480.jpg 480w, " + p.photo + "-800.jpg 800w, " + p.photo + "-1280.jpg 1280w";
+    img.src = racine + p.photo + "-800.jpg";
+    img.srcset = racine + p.photo + "-480.jpg 480w, " + racine + p.photo + "-800.jpg 800w, " + racine + p.photo + "-1280.jpg 1280w";
     img.sizes = "(max-width:860px) 92vw, 520px";
     img.alt = p.nom + " — rendu de finition " + p.aspect.toLowerCase();
 

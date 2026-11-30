@@ -611,6 +611,23 @@
     });
   }
 
+  /* Zoom auquel une emprise tient dans le cadre. Les ecarts sont mesures au
+     zoom 0, ou le monde tient dans 256 px : les rapporter tels quels donne un
+     logarithme de l'infini des que deux magasins sont voisins. */
+  function fitZoom(minLa, maxLa, minLn, maxLn, ratio) {
+    var size = currentSize();
+    var pad = Math.min(120, Math.min(size.w, size.h) * ratio);
+    var fitW = Math.max(1, size.w - 2 * pad);
+    var fitH = Math.max(1, size.h - 2 * pad);
+    var dx = Math.abs(lngToX(maxLn, 0) - lngToX(minLn, 0));
+    var dy = Math.abs(latToY(minLa, 0) - latToY(maxLa, 0));
+    var z = Math.min(
+      dx > 1e-9 ? Math.log(fitW / dx) / Math.LN2 : MAX_Z,
+      dy > 1e-9 ? Math.log(fitH / dy) / Math.LN2 : MAX_Z
+    );
+    return isFinite(z) ? z : MAX_Z;
+  }
+
   /* Groupe : on cadre l'ensemble de ses magasins, pas son seul barycentre —
      sinon on peut atterrir au milieu des champs et zoomer dans le vide. */
   function focusCluster(ids) {
@@ -626,14 +643,7 @@
     }
     if (minLa > maxLa) return;
 
-    var size = currentSize();
-    var pad = Math.min(110, Math.min(size.w, size.h) * 0.16);
-    var dx = Math.abs(lngToX(maxLn, 0) - lngToX(minLn, 0));
-    var dy = Math.abs(latToY(minLa, 0) - latToY(maxLa, 0));
-    var zw = Math.log((size.w - 2 * pad) / Math.max(dx, 1)) / Math.LN2;
-    var zh = Math.log((size.h - 2 * pad) / Math.max(dy, 1)) / Math.LN2;
-    var z = Math.min(zw, zh);
-    if (!isFinite(z)) z = Math.round(view.z) + 2;
+    var z = fitZoom(minLa, maxLa, minLn, maxLn, 0.16);
 
     /* Le zoom utile est celui qui remplit le cadre avec le groupe : au-dela,
        les magasins sortent de l'ecran et on perd justement ceux qu'on veut
@@ -709,9 +719,163 @@
     el.list.scrollTop = 0;
   }
 
+  /* scrollIntoView fait aussi defiler le document : au chargement, la tete du
+     panneau passait sous l'en-tete. On ne bouge que la liste. */
+  function scrollRowIntoList(row) {
+    var lr = el.list.getBoundingClientRect();
+    var rr = row.getBoundingClientRect();
+    if (rr.top < lr.top) el.list.scrollTop -= (lr.top - rr.top) + 6;
+    else if (rr.bottom > lr.bottom) el.list.scrollTop += (rr.bottom - lr.bottom) + 6;
+  }
+
+  /* ---------- recherche, geolocalisation, legende -------------------------- */
+  function note(msg) {
+    if (el.note) el.note.textContent = msg || "";
+  }
+
+  function highlightRow(i) {
+    var row = el.list.children[i];
+    if (!row) return;
+    Array.prototype.forEach.call(el.list.children, function (c) {
+      c.classList.toggle("is-on", c === row);
+    });
+    scrollRowIntoList(row);
+  }
+
+  /* Cadrage sur un ensemble : contrairement a focusCluster, une recherche peut
+     porter sur toute la France et doit donc pouvoir dezoomer. */
+  function fitStores(ids, maxZ) {
+    if (!ids.length) return;
+    if (ids.length === 1) { focusStore(ids[0]); return; }
+
+    var minLa = 90, maxLa = -90, minLn = 180, maxLn = -180;
+    for (var i = 0; i < ids.length; i++) {
+      var s = STORES[ids[i]];
+      if (!s) continue;
+      if (s.la < minLa) minLa = s.la;
+      if (s.la > maxLa) maxLa = s.la;
+      if (s.ln < minLn) minLn = s.ln;
+      if (s.ln > maxLn) maxLn = s.ln;
+    }
+    if (minLa > maxLa) return;
+
+    var z = fitZoom(minLa, maxLa, minLn, maxLn, 0.18);
+
+    flyTo((minLa + maxLa) / 2, (minLn + maxLn) / 2,
+      clamp(Math.round(z), MIN_Z, maxZ || 15), 720);
+  }
+
+  function distanceKm(la1, ln1, la2, ln2) {
+    var dLa = (la2 - la1) * Math.PI / 180;
+    var dLn = (ln2 - ln1) * Math.PI / 180;
+    var a = Math.sin(dLa / 2) * Math.sin(dLa / 2) +
+      Math.cos(la1 * Math.PI / 180) * Math.cos(la2 * Math.PI / 180) *
+      Math.sin(dLn / 2) * Math.sin(dLn / 2);
+    return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(a)));
+  }
+
+  function visibleIds() {
+    var ids = [];
+    for (var i = 0; i < listItems.length; i++) {
+      if (!listItems[i].hidden) ids.push(parseInt(listItems[i].dataset.i, 10));
+    }
+    return ids;
+  }
+
+  /* Le bouton du champ ne doit pas seulement filtrer la liste : il cadre le
+     resultat. Un seul magasin : on l'ouvre. Plusieurs : on les tient tous. */
+  function flyToFirstMatch() {
+    var ids = visibleIds();
+    if (!ids.length) {
+      note("Aucun magasin ne correspond. Essayez un code postal ou une ville.");
+      return;
+    }
+    note("");
+    if (ids.length === 1) {
+      focusStore(ids[0]);
+      highlightRow(ids[0]);
+      return;
+    }
+    fitStores(ids, 13);
+  }
+
+  function bindGeo() {
+    var btn = el.geo;
+    if (!btn) return;
+
+    btn.addEventListener("click", function () {
+      if (btn.getAttribute("aria-busy") === "true") return;
+      if (!navigator.geolocation) {
+        note("La g\u00e9olocalisation n'est pas disponible dans ce navigateur.");
+        return;
+      }
+
+      btn.setAttribute("aria-busy", "true");
+      btn.disabled = true;
+      note("Recherche de votre position\u2026");
+
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        btn.removeAttribute("aria-busy");
+        btn.disabled = false;
+
+        var la = pos.coords.latitude;
+        var ln = pos.coords.longitude;
+        if (!isFinite(la) || !isFinite(ln) || Math.abs(la) > 90 || Math.abs(ln) > 180) {
+          note("Position re\u00e7ue illisible. Cherchez une ville \u00e0 la place.");
+          return;
+        }
+
+        var best = -1, bestD = Infinity;
+        for (var i = 0; i < STORES.length; i++) {
+          if (!brandVisible(i)) continue;
+          var d = distanceKm(la, ln, STORES[i].la, STORES[i].ln);
+          if (d < bestD) { bestD = d; best = i; }
+        }
+
+        flyTo(la, ln, 11, 900);
+
+        if (best < 0) {
+          note("Aucun magasin ne correspond au filtre d'enseigne en cours.");
+          return;
+        }
+        highlightRow(best);
+        note("Le plus proche\u00a0: " + STORES[best].n + ", \u00e0 " +
+          Math.round(bestD) + " km.");
+      }, function (err) {
+        btn.removeAttribute("aria-busy");
+        btn.disabled = false;
+        note(err && err.code === 1
+          ? "Position refus\u00e9e. Cherchez une ville \u00e0 la place."
+          : "Position introuvable. Cherchez une ville \u00e0 la place.");
+      }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 });
+    });
+  }
+
+  function bindLegend() {
+    if (!el.legend || !el.legendBtn) return;
+    el.legendBtn.addEventListener("click", function () {
+      var open = el.legend.classList.toggle("is-open");
+      el.legendBtn.setAttribute("aria-expanded", String(open));
+      el.legendBtn.textContent = open ? "Masquer la l\u00e9gende" : "Voir la l\u00e9gende";
+    });
+  }
+
   function bindSearch() {
-    if (!el.search) return;
-    el.search.addEventListener("input", applyFilters);
+    if (el.search) {
+      el.search.addEventListener("input", function () {
+        note("");
+        applyFilters();
+      });
+    }
+    if (!el.form) return;
+
+    el.form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      applyFilters();
+      flyToFirstMatch();
+    });
+
+    bindGeo();
   }
 
   function bindFilter() {
@@ -850,6 +1014,11 @@
     el.card = document.getElementById("m3d-card");
     el.search = document.getElementById("m3d-search");
     el.searchCount = document.getElementById("m3d-search-count");
+    el.form = document.getElementById("m3d-search-form");
+    el.geo = document.getElementById("m3d-geo");
+    el.note = document.getElementById("m3d-note");
+    el.legend = document.getElementById("m3d-legend");
+    el.legendBtn = document.getElementById("m3d-legend-btn");
     el.zoomIn = document.getElementById("m3d-zoom-in");
     el.zoomOut = document.getElementById("m3d-zoom-out");
     el.zoomLabel = document.getElementById("m3d-zoom-label");
@@ -882,20 +1051,13 @@
     bindSearch();
     bindFilter();
     bindChrome();
+    bindLegend();
 
     /* Vue d'ouverture : la France entiere, tous les points visibles d'un coup. */
     centerOn(46.8, 1.9, 6);
     applyLayer();
     if (el.searchCount) el.searchCount.textContent = STORES.length + " / " + STORES.length;
 
-    /* scrollIntoView fait aussi defiler le document : au chargement, la tete
-       du panneau lateral passait sous l'en-tete. On ne bouge que la liste. */
-    function scrollRowIntoList(row) {
-      var lr = el.list.getBoundingClientRect();
-      var rr = row.getBoundingClientRect();
-      if (rr.top < lr.top) el.list.scrollTop -= (lr.top - rr.top) + 6;
-      else if (rr.bottom > lr.bottom) el.list.scrollTop += (rr.bottom - lr.bottom) + 6;
-    }
 
     var m = /^#s-(\d+)$/.exec(location.hash);
     if (m) {

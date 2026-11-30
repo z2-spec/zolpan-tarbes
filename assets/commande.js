@@ -53,12 +53,12 @@
   function ligneHtml(l) {
     return '' +
       '<article class="cline" data-ref="' + esc(l.ref) + '" data-vol="' + esc(l.vol) + '">' +
-        '<a class="cline-media" href="produit.html?p=' + encodeURIComponent(l.p.slug) + '">' +
+        '<a class="cline-media" href="p/' + encodeURIComponent(l.p.slug) + '.html" aria-label="' + esc(l.p.nom) + '">' +
           '<img src="' + esc(l.p.photo) + '-480.jpg" alt="" width="480" height="270" loading="lazy" decoding="async">' +
         '</a>' +
         '<div class="cline-body">' +
           '<p class="cline-marque">' + esc(l.p.marque) + ' · ' + esc(l.p.finition) + '</p>' +
-          '<h3 class="cline-nom"><a href="produit.html?p=' + encodeURIComponent(l.p.slug) + '">' + esc(l.p.nom) + '</a></h3>' +
+          '<h3 class="cline-nom"><a href="p/' + encodeURIComponent(l.p.slug) + '.html">' + esc(l.p.nom) + '</a></h3>' +
           '<p class="cline-condo">' + esc(l.vol) + ' · ' + euros(l.prix) + ' l\'unité</p>' +
         '</div>' +
         '<div class="cline-qte">' +

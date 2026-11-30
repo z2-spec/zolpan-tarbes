@@ -1,29 +1,28 @@
-# Deployment — Zolpan Tarbes
+# Deployment - Zolpan Tarbes
 
-Static site, 41 files, 800 KB zipped. No build step, no database, no server code.
-Drop the contents of `zolpan-tarbes-deploy.zip` at the web root and it runs.
+Static site: 65 pages (15 at the root, 50 product pages under `p/`), one
+stylesheet, no framework, no database, no server code. Drop the contents of
+`zolpan-tarbes-deploy.zip` at the web root and it runs.
 
 ## The artifact
 
-`C:\Users\delim\Desktop\zolpan-tarbes-deploy.zip` — 41 entries, forward-slash
-paths, `index.html` at the root. Verified by extracting to a clean folder and
-serving it: 10 pages, 0 console errors, 0 broken images, 328 local references
-all resolving.
-
+`D:\zolpan-tarbes-deploy.zip` - forward-slash paths, `index.html` at the root.
 Rebuild it after any edit:
 
 ```powershell
-$src   = "C:\Users\delim\Desktop\zolpan-tarbes"
+$src   = "D:\zolpan-tarbes"
 $stage = "C:\Users\delim\AppData\Local\Temp\opencode\deploy"
-$zip   = "C:\Users\delim\Desktop\zolpan-tarbes-deploy.zip"
+$zip   = "D:\zolpan-tarbes-deploy.zip"
 Remove-Item $stage -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory $stage | Out-Null
 Copy-Item "$src\*" $stage -Recurse
-foreach ($j in 'README.md','FILL.md','DEPLOIEMENT.md','outils') {
+foreach ($j in 'README.md','FILL.md','DEPLOIEMENT.md','GITHUB.md','SKILLS.md',
+               'SECURITE.md','SECURITE-CLOUDFLARE.md','.git','.github','outils') {
   Remove-Item (Join-Path $stage $j) -Recurse -Force -ErrorAction SilentlyContinue
 }
 Remove-Item $zip -Force -ErrorAction SilentlyContinue
 Add-Type -AssemblyName System.IO.Compression
+Add-Type -AssemblyName System.IO.Compression.FileSystem
 $fs = [System.IO.File]::Open($zip, [System.IO.FileMode]::CreateNew)
 $a = New-Object System.IO.Compression.ZipArchive($fs, [System.IO.Compression.ZipArchiveMode]::Create)
 Get-ChildItem $stage -Recurse -File | ForEach-Object {
@@ -36,7 +35,31 @@ $a.Dispose(); $fs.Dispose()
 
 `Compress-Archive` and `ZipFile::CreateFromDirectory` both write `\` separators
 on Windows PowerShell 5.1, which breaks on any Linux host. The loop above forces
-`/` — keep it.
+`/` - keep it.
+
+## Product pages are generated
+
+`p/<slug>.html` is not hand-written. `assets/produits-data.js` is the single
+source of truth (50 products, 6 families); `outils\generer-fiches.ps1` renders
+the 50 pages and `sitemap.xml` from it.
+
+After any change to `assets/produits-data.js`:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File D:\zolpan-tarbes\outils\generer-fiches.ps1
+powershell -ExecutionPolicy Bypass -File D:\zolpan-tarbes\outils\securite.ps1
+powershell -ExecutionPolicy Bypass -File D:\zolpan-tarbes\outils\verifier-securite.ps1
+```
+
+Order matters: the generator writes heads without a CSP, `securite.ps1` re-poses
+the CSP meta on all 65 pages, and `verifier-securite.ps1` refuses to pass unless
+every `p/` page carries exactly one canonical, one `<h1>`, a unique title, and
+the sitemap lists all 62 indexable URLs. Never edit a file under `p/` by hand -
+the next run overwrites it.
+
+The slug is the product reference in lower case (`ZI-MAT-01` ->
+`p/zi-mat-01.html`). `produit.html?p=<slug>` still answers, but only as a
+`noindex` redirect shim for old links.
 
 ## Domain
 

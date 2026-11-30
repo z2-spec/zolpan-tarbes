@@ -329,11 +329,9 @@
       els[i].textContent = n;
       els[i].hidden = n === 0;
     }
-    var liens = document.querySelectorAll("[data-panier-lien]");
-    for (var j = 0; j < liens.length; j++) {
-      liens[j].setAttribute("aria-label",
-        n === 0 ? "Panier vide" : "Panier, " + n + " article" + (n > 1 ? "s" : ""));
-    }
+    /* Pas d'aria-label ici : le nom accessible vient du texte visible, la
+       pastille comprise. Un libelle different du texte affiche declenche le
+       conflit label-content-name-mismatch et desoriente les lecteurs d'ecran. */
     if (pop) { pop.classList.toggle("has-items", n > 0); }
     majVolet();
     majDock();
@@ -434,7 +432,7 @@
       if (!vol) {
         /* Pas de volume sur le bouton : on renvoie vers la fiche pour choisir. */
         var pf = window.CATALOGUE && window.CATALOGUE.parRef(ref);
-        if (pf) { window.location.href = "produit.html?p=" + encodeURIComponent(pf.slug); }
+        if (pf) { window.location.href = "p/" + encodeURIComponent(pf.slug) + ".html"; }
         return;
       }
 

@@ -43,7 +43,10 @@ function NormaliserCsp([string]$politique) {
   return ($directives | Sort-Object) -join "; "
 }
 
-$pages = Get-ChildItem (Join-Path $racine "*.html") -File | Sort-Object Name
+$pages = @(
+  Get-ChildItem (Join-Path $racine "*.html") -File
+  Get-ChildItem (Join-Path $racine "p\*.html") -File -ErrorAction SilentlyContinue
+) | Sort-Object { $_.FullName }
 
 # ---------------------------------------------------------------- fichiers --
 foreach ($requis in @("_headers", "_routes.json", "wrangler.toml", "functions/_middleware.js", ".well-known/security.txt", "robots.txt", ".nojekyll")) {
@@ -283,6 +286,104 @@ if (Test-Path $donnees) {
       [void]$erreurs.Add("produits-data.js : balisage ou gestionnaire actif dans les donnees (" + $motif + ")")
     }
   }
+}
+
+# --- fiches prerendues : une page, une reference, une canonique ---------------
+# Le catalogue vivait dans une seule URL rendue en JavaScript. Chaque reference
+# a desormais sa page statique dans p/. Ces controles verrouillent le prerendu :
+# une fiche qui perd sa canonique, son JSON-LD ou son prefixe de chemin casse
+# l'indexation et la navigation en silence.
+$dossierFiches = Join-Path $racine "p"
+$fiches = @()
+if (-not (Test-Path $dossierFiches)) {
+  [void]$erreurs.Add("p\ : dossier des fiches prerendues absent")
+} else {
+  $fiches = @(Get-ChildItem $dossierFiches -Filter *.html -File | Sort-Object Name)
+  if ($fiches.Count -ne 50) { [void]$erreurs.Add("p\ : " + $fiches.Count + " fiches au lieu de 50") }
+
+  $titresFiches = @{}
+  foreach ($fiche in $fiches) {
+    $slug = [IO.Path]::GetFileNameWithoutExtension($fiche.Name)
+    $texte = Lire $fiche.FullName
+
+    if ($texte -match '\{\{[A-Z]+\}\}') { [void]$erreurs.Add($fiche.Name + " : jeton de gabarit non substitue") }
+
+    $can = [regex]::Match($texte, '<link rel="canonical" href="([^"]+)"')
+    if (-not $can.Success) {
+      [void]$erreurs.Add($fiche.Name + " : canonique absente")
+    } elseif (-not $can.Groups[1].Value.EndsWith("/p/" + $slug + ".html")) {
+      [void]$erreurs.Add($fiche.Name + " : canonique ne pointe pas sur la fiche (" + $can.Groups[1].Value + ")")
+    }
+
+    $blocsLd = [regex]::Matches($texte, '<script type="application/ld\+json"[^>]*>(.*?)</script>')
+    if ($blocsLd.Count -ne 1) {
+      [void]$erreurs.Add($fiche.Name + " : " + $blocsLd.Count + " bloc(s) JSON-LD au lieu de 1")
+    } else {
+      try {
+        $ld = $blocsLd[0].Groups[1].Value | ConvertFrom-Json
+        $types = @($ld.'@graph' | ForEach-Object { $_.'@type' })
+        if (-not ($types -contains "Product")) { [void]$erreurs.Add($fiche.Name + " : JSON-LD sans Product") }
+        if (-not ($types -contains "BreadcrumbList")) { [void]$erreurs.Add($fiche.Name + " : JSON-LD sans BreadcrumbList") }
+      } catch {
+        [void]$erreurs.Add($fiche.Name + " : JSON-LD illisible")
+      }
+    }
+
+    $t = [regex]::Match($texte, '<title>([^<]*)</title>')
+    if ($t.Success) {
+      $cle = $t.Groups[1].Value
+      if ($titresFiches.ContainsKey($cle)) {
+        [void]$erreurs.Add($fiche.Name + " : titre identique a " + $titresFiches[$cle])
+      } else {
+        $titresFiches[$cle] = $fiche.Name
+      }
+    } else {
+      [void]$erreurs.Add($fiche.Name + " : titre absent")
+    }
+
+    # Depuis p/, tout chemin relatif au site doit remonter d'un cran. Les liens
+    # entre fiches voisines restent des freres : <slug>.html, sans prefixe.
+    foreach ($m in [regex]::Matches($texte, '(?:href|src)="([^"]+)"')) {
+      $u = $m.Groups[1].Value
+      if ($u -match '^(https?:|tel:|mailto:|#|data:|\.\./)') { continue }
+      if ($u -match '^[a-z0-9-]+\.html([?#].*)?$') { continue }
+      [void]$erreurs.Add($fiche.Name + " : chemin non prefixe (" + $u + ")")
+      break
+    }
+  }
+}
+
+# --- l'ancienne URL unique ne doit plus etre une fiche ------------------------
+$ancienne = Lire (Join-Path $racine "produit.html")
+if ($ancienne -notmatch 'name="robots" content="noindex') {
+  [void]$erreurs.Add("produit.html : redirection indexable (meta robots noindex absente)")
+}
+if ($ancienne -match 'id="pdp-nom"') {
+  [void]$erreurs.Add("produit.html : rend encore une fiche au lieu de rediriger")
+}
+
+# --- plus aucun lien interne vers produit.html?p= ----------------------------
+# redirection-produit.js est exclu : c'est justement lui qui traite l'ancienne
+# forme, il la nomme dans son en-tete. On verifie donc les pages et les autres
+# scripts, pas le seul fichier dont c'est le metier.
+$sourcesLiens = @(Get-ChildItem (Join-Path $racine "*.html") -File)
+$sourcesLiens += @(Get-ChildItem (Join-Path $racine "assets") -Filter *.js -File |
+    Where-Object { $_.Name -ne "redirection-produit.js" })
+foreach ($src in $sourcesLiens) {
+  if ((Lire $src.FullName).Contains("produit.html?p=")) {
+    [void]$erreurs.Add($src.Name + " : lien obsolete vers produit.html?p=")
+  }
+}
+
+# --- sitemap : les fiches y sont, l'ancienne URL n'y est plus -----------------
+$plan = Join-Path $racine "sitemap.xml"
+if (Test-Path $plan) {
+  $xml = Lire $plan
+  if ($xml -match '/produit\.html</loc>') { [void]$erreurs.Add("sitemap.xml : produit.html encore declare") }
+  $nbFiches = ([regex]::Matches($xml, '/p/[a-z0-9-]+\.html</loc>')).Count
+  if ($nbFiches -ne 50) { [void]$erreurs.Add("sitemap.xml : " + $nbFiches + " fiches declarees au lieu de 50") }
+} else {
+  [void]$erreurs.Add("sitemap.xml absent")
 }
 
 # --- robots.txt : la surface technique reste hors index ----------------------

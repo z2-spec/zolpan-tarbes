@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-qOhFsq0QMV2REqNwk5hGH5bZE9SkX6gt6yeyKdYPv+U='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https://data.geopf.fr; connect-src 'self'; media-src 'self'; worker-src 'none'; frame-src 'none'; form-action 'self'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Plans 3D des 283 points de vente Zolpan et Tollens — carte du réseau | Zolpan Tarbes</title>
-<meta name="description" content="Carte satellite et plans 3D du réseau Zolpan et Tollens : 283 points de vente en France, en outre-mer et à l'étranger. Adresse, téléphone, itinéraire et vue Google Earth pour chacun.">
+<title>Carte des 283 points de vente Zolpan et Tollens — Zolpan Tarbes</title>
+<meta name="description" content="Carte interactive du réseau Zolpan et Tollens : 283 magasins en France et en outre-mer. Cherchez par ville ou code postal, téléphone et itinéraire pour chacun.">
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#0b0d0b">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
-<meta property="og:title" content="Plans 3D des 283 points de vente Zolpan et Tollens">
-<meta property="og:description" content="Carte satellite, vue inclinée et itinéraire pour chaque point de vente Zolpan et Tollens.">
+<meta property="og:title" content="Carte des 283 points de vente Zolpan et Tollens">
+<meta property="og:description" content="Carte interactive du réseau : recherche par ville, fond plan ou satellite, vue inclinée, téléphone et itinéraire pour chaque magasin.">
 <meta property="og:site_name" content="Zolpan Tarbes">
 <link rel="canonical" href="https://z2-spec.github.io/zolpan-tarbes/plans-3d.html">
 <meta property="og:url" content="https://z2-spec.github.io/zolpan-tarbes/plans-3d.html">
@@ -20,8 +20,8 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Plans 3D des 283 points de vente Zolpan et Tollens">
-<meta name="twitter:description" content="Carte satellite, vue inclinée et itinéraire pour chaque point de vente Zolpan et Tollens.">
+<meta name="twitter:title" content="Carte des 283 points de vente Zolpan et Tollens">
+<meta name="twitter:description" content="Carte interactive du réseau : recherche par ville, fond plan ou satellite, vue inclinée, téléphone et itinéraire pour chaque magasin.">
 <meta name="twitter:image" content="https://z2-spec.github.io/zolpan-tarbes/assets/og.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23009640'/%3E%3Cpath d='M18 18h28L18 46h28' fill='none' stroke='%23fff' stroke-width='7' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://data.geopf.fr" crossorigin>
@@ -282,50 +282,57 @@
 
 <main class="m3d-main">
 
-  <div class="m3d-side">
-    <div class="m3d-side-head">
+  <!-- ===================== EN-TETE : recherche ===================== -->
+  <section class="m3d-head">
+    <div class="wrap">
       <nav class="crumbs crumbs--tight" aria-label="Fil d'Ariane">
         <a href="index.html">Accueil</a>
         <span class="sep" aria-hidden="true">/</span>
         <a href="points-de-vente.html">Points de vente</a>
         <span class="sep" aria-hidden="true">/</span>
-        <span aria-current="page">Plans 3D</span>
+        <span aria-current="page">Carte du réseau</span>
       </nav>
-      <span class="eyebrow">Le réseau</span>
-      <h1>Plans 3D des magasins</h1>
-      <p>283 points de vente Zolpan et Tollens, une carte, une vue inclinée. Cliquez un point pour la photo aérienne, le téléphone et l'itinéraire. Molette pour zoomer, glisser pour déplacer, double-clic pour plonger jusqu'aux maisons.</p>
 
-      <div class="m3d-brands">
-        <span class="m3d-brand">
-          <span class="m3d-brand-mark" aria-hidden="true">Z</span>
-          <span class="m3d-brand-name">Zolpan<small>266 magasins</small></span>
-        </span>
-        <span class="m3d-brand m3d-brand--t">
-          <span class="m3d-brand-mark" aria-hidden="true">T</span>
-          <span class="m3d-brand-name">Tollens<small>249 magasins</small></span>
-        </span>
-      </div>
+      <h1>Trouver un point de vente</h1>
+      <p class="m3d-lede">
+        283 magasins Zolpan et Tollens, en France métropolitaine, en outre-mer
+        et à l'étranger. Cherchez une ville ou un code postal, ou laissez la
+        carte vous géolocaliser.
+      </p>
 
-      <label class="sr-only" for="m3d-search">Chercher un magasin</label>
-      <div class="m3d-search-row">
-        <input id="m3d-search" type="search" maxlength="80" placeholder="Ville, code postal, rue…" autocomplete="off" spellcheck="false">
-        <span class="m3d-search-count" id="m3d-search-count" aria-live="polite">283 / 283</span>
-      </div>
+      <form class="m3d-search-form" role="search" id="m3d-search-form">
+        <p class="m3d-field">
+          <label class="sr-only" for="m3d-search">Rechercher un code postal ou une ville</label>
+          <input id="m3d-search" type="search" maxlength="80" placeholder="Ville, code postal" autocomplete="off" spellcheck="false">
+          <button type="submit" class="m3d-search-btn" aria-label="Rechercher">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          </button>
+        </p>
+        <button type="button" class="m3d-geo" id="m3d-geo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>
+          Géolocalisez-moi
+        </button>
+      </form>
+
+      <p class="m3d-note" id="m3d-note" role="status"></p>
+      <p class="m3d-search-count" id="m3d-search-count" aria-live="polite">283 / 283</p>
     </div>
+  </section>
 
-    <h2 class="sr-only">Les 283 points de vente Zolpan et Tollens</h2>
-    <div class="m3d-list" id="m3d-list"></div>
-
-    <p class="m3d-side-foot">
-      Vert « Z » : Zolpan. Bleu « T » : Tollens. Pastille coupée : les deux
-      enseignes. Orthophoto et plan IGN.
-    </p>
-  </div>
-
-  <div class="m3d-map">
+  <!-- ===================== LA CARTE ===================== -->
+  <section class="m3d-map" aria-label="Carte des points de vente Zolpan et Tollens">
     <div class="m3d-viewport" id="m3d-viewport">
       <div class="m3d-plane" id="m3d-plane">
         <div class="m3d-pins" id="m3d-pins"></div>
+      </div>
+
+      <div class="m3d-legend" id="m3d-legend">
+        <button type="button" class="m3d-legend-btn" id="m3d-legend-btn" aria-expanded="false" aria-controls="m3d-legend-items">Voir la légende</button>
+        <div class="m3d-legend-items" id="m3d-legend-items">
+          <span class="m3d-legend-item"><span class="m3d-legend-mark m3d-legend-mark--z" aria-hidden="true">Z</span>Point de vente Zolpan</span>
+          <span class="m3d-legend-item"><span class="m3d-legend-mark m3d-legend-mark--t" aria-hidden="true">T</span>Point de vente Tollens</span>
+          <span class="m3d-legend-item"><span class="m3d-legend-mark m3d-legend-mark--zt" aria-hidden="true"></span>Les deux enseignes</span>
+        </div>
       </div>
 
       <div class="m3d-ui m3d-ui--layers" role="group" aria-label="Fond de carte">
@@ -335,7 +342,7 @@
 
       <div class="m3d-ui m3d-ui--zoom">
         <button type="button" id="m3d-zoom-in" aria-label="Zoom avant">+</button>
-        <button type="button" id="m3d-zoom-out" aria-label="Zoom arrière">−</button>
+        <button type="button" id="m3d-zoom-out" aria-label="Zoom arrière">-</button>
         <span class="m3d-zoom-label" id="m3d-zoom-label">z6</span>
       </div>
 
@@ -361,7 +368,26 @@
 
       <div class="m3d-card" id="m3d-card" hidden></div>
     </div>
-  </div>
+  </section>
+
+  <!-- ===================== TOUS LES POINTS ===================== -->
+  <section class="m3d-list-sec" id="annuaire">
+    <div class="wrap">
+      <div class="m3d-list-head">
+        <span class="eyebrow">01 — Annuaire</span>
+        <h2>Tous les points de vente</h2>
+        <p>
+          Vert « Z » : Zolpan. Bleu « T » : Tollens. Pastille coupée : les deux
+          enseignes. Cliquez une ligne pour cadrer le magasin sur la carte.
+        </p>
+      </div>
+      <div class="m3d-list" id="m3d-list"></div>
+      <p class="m3d-list-foot">
+        Données du réseau Zolpan et Tollens. Fond de plan et orthophoto © IGN —
+        Géoplateforme.
+      </p>
+    </div>
+  </section>
 
 </main>
 

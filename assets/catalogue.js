@@ -51,14 +51,14 @@
     a.setAttribute("data-ref", p.ref);
 
     a.innerHTML =
-      '<a class="pcard-media" href="produit.html?p=' + encodeURIComponent(p.slug) + '" aria-label="' + esc(p.nom) + '">' +
+      '<a class="pcard-media" href="p/' + encodeURIComponent(p.slug) + '.html">' +
         '<img src="' + esc(p.photo) + '-800.jpg" srcset="' + esc(p.photo) + '-480.jpg 480w, ' + esc(p.photo) + '-800.jpg 800w, ' + esc(p.photo) + '-1280.jpg 1280w" ' +
-        'sizes="(max-width:640px) 90vw, (max-width:1100px) 45vw, 300px" alt="" width="800" height="450" loading="lazy" decoding="async">' +
-        '<span class="pcard-fam">' + esc(fam.court) + '</span>' +
+        'sizes="(max-width:640px) 90vw, (max-width:1100px) 45vw, 300px" alt="' + esc(p.nom) + '" width="800" height="450" loading="lazy" decoding="async">' +
+        '<span class="pcard-fam" aria-hidden="true">' + esc(fam.court) + '</span>' +
       '</a>' +
       '<div class="pcard-body">' +
         '<p class="pcard-marque">' + esc(p.marque) + ' · ' + esc(p.finition) + '</p>' +
-        '<h2 class="pcard-nom"><a href="produit.html?p=' + encodeURIComponent(p.slug) + '">' + esc(p.nom) + '</a></h2>' +
+        '<h2 class="pcard-nom"><a href="p/' + encodeURIComponent(p.slug) + '.html">' + esc(p.nom) + '</a></h2>' +
         '<p class="pcard-desc">' + esc(p.aspect) + (p.rendement && p.rendement !== "—" ? " · " + esc(p.rendement) : "") + '</p>' +
         '<div class="pcard-foot">' +
           '<p class="pcard-prix">' +

@@ -61,7 +61,10 @@ $cspTag = '<meta http-equiv="Content-Security-Policy" content="' + $CSP + '">'
 $refTag = '<meta name="referrer" content="strict-origin-when-cross-origin">'
 
 $anchor = '<meta name="viewport"'
-$pages = Get-ChildItem -Path $root -Filter *.html -File
+# -Recurse : les fiches prerendues vivent dans p/. outils/ n'est pas publie et
+# ne doit pas etre touche.
+$pages = Get-ChildItem -Path $root -Filter *.html -File -Recurse |
+    Where-Object { $_.FullName -notmatch '\\outils\\' }
 $n = 0
 
 foreach ($page in $pages) {

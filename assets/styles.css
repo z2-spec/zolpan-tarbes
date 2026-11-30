@@ -14,8 +14,8 @@
   --black:      #0b0d0b;
   --ink:        #141815;
   --ink-soft:   #2b322d;
-  --muted:      #6a716c;
-  --muted-2:    #98a09a;
+  --muted:      #676e69;
+  --muted-2:    #676e69;
   --line:       #e3e7e2;
   --line-dark:  #2a302b;
   --paper:      #ffffff;
@@ -462,14 +462,6 @@ p { text-wrap: pretty; }
   border-radius: 4px;
 }
 
-.card--dark {
-  background: #121512;
-  border-color: var(--line-dark);
-}
-.card--dark h3 { color: #fff; }
-.card--dark p { color: #9aa39d; }
-.card--dark .card-icon { background: rgba(0,150,64,.16); color: #4cc283; }
-
 /* ---------- 11. Carte 3D ---------- */
 .map-section { background: var(--black); color: #fff; }
 .map-section h2, .map-section h3 { color: #fff; }
@@ -656,12 +648,6 @@ p { text-wrap: pretty; }
 }
 
 /* ---------- 12. Horaires ---------- */
-.hours-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: clamp(20px, 3vw, 34px);
-  align-items: start;
-}
 .hours-card {
   background: #fff;
   border: 1px solid var(--line);
@@ -870,7 +856,6 @@ p { text-wrap: pretty; }
   .hero-copy { order: 1; }
   .store-card { order: 2; }
   .grid--3 { grid-template-columns: repeat(2, 1fr); }
-  .hours-grid { grid-template-columns: 1fr; }
   .cta-band { grid-template-columns: 1fr; }
   .map-stage { aspect-ratio: 4 / 3.4; }
   .map-overlay { position: static; margin: 0; border-radius: 0; border: 0; border-top: 1px solid rgba(255,255,255,.1); }
@@ -1020,8 +1005,6 @@ p { text-wrap: pretty; }
   transition: border-color .2s, color .2s, background .2s;
 }
 .pills a:hover { border-color: var(--green); color: var(--green-700); background: var(--green-050); }
-.pills--light a { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.16); color: #c2cac1; }
-.pills--light a:hover { background: rgba(0,150,64,.18); border-color: rgba(0,150,64,.5); color: #fff; }
 
 .split {
   display: grid;
@@ -1671,213 +1654,212 @@ a.pdv-phone:hover { text-decoration: underline; }
    ========================================================================== */
 .m3d-body { background: var(--soft); }
 
+/* ---------- 30. Plans 3D : la carte du reseau ---------------------------- */
+/* Gabarit repris de la carte publique du reseau : un en-tete centre avec la
+   recherche et la geolocalisation, la carte pleine largeur dessous, puis
+   l'annuaire. Le moteur de tuiles, lui, reste le notre. */
 .m3d-main {
-  display: grid;
-  grid-template-columns: 350px minmax(0, 1fr);
-  height: calc(100vh - 160px);
-  height: calc(100dvh - 160px);
-  min-height: 560px;
-  border-top: 1px solid var(--line);
+  display: block;
+  background: var(--paper);
 }
 
-/* ---------- panneau latéral ---------------------------------------------- */
-.m3d-side {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  background: #fff;
-  border-right: 1px solid var(--line);
-}
-.m3d-side-head {
-  padding: 22px 20px 14px;
+/* ---------- en-tete ------------------------------------------------------- */
+.m3d-head {
+  padding-block: clamp(22px, 3vw, 38px) clamp(18px, 2.4vw, 26px);
   border-bottom: 1px solid var(--line);
+  background: var(--paper);
+  text-align: center;
 }
-.m3d-side-head h1 {
-  font-size: 1.32rem;
-  letter-spacing: -.025em;
-  margin: 8px 0 6px;
+.m3d-head .crumbs { justify-content: center; margin-bottom: 14px; }
+.m3d-head h1 {
+  margin: 0 auto 10px;
+  max-width: 24ch;
+  font-size: clamp(1.5rem, 3.4vw, 2.25rem);
+  line-height: 1.1;
+  letter-spacing: -.03em;
 }
-.m3d-side-head p {
-  font-size: .82rem;
+.m3d-lede {
+  max-width: 58ch;
+  margin: 0 auto;
   color: var(--muted);
-  line-height: 1.5;
-  margin-bottom: 14px;
+  font-size: clamp(.86rem, 1.2vw, .96rem);
+  line-height: 1.55;
 }
-.m3d-search-row { display: flex; align-items: center; gap: 10px; }
-#m3d-search {
-  flex: 1 1 auto;
+
+.m3d-search-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  justify-content: center;
+  gap: 10px;
+  max-width: 760px;
+  margin: 22px auto 0;
+}
+.m3d-field {
+  position: relative;
+  display: flex;
+  flex: 1 1 300px;
   min-width: 0;
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  background: var(--soft);
-  font: inherit;
-  font-size: .85rem;
-  color: var(--ink);
+  margin: 0;
 }
-#m3d-search:focus { outline: 2px solid var(--green); outline-offset: 1px; border-color: transparent; background: #fff; }
+#m3d-search {
+  width: 100%;
+  min-width: 0;
+  padding: 13px 58px 13px 18px;
+  border: 2px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  font: inherit;
+  font-size: .9rem;
+  color: var(--ink);
+  text-overflow: ellipsis;
+}
+#m3d-search::placeholder { color: var(--muted-2); }
+#m3d-search:focus {
+  outline: none;
+  border-color: var(--green-600);
+  box-shadow: 0 0 0 3px rgba(0, 150, 64, .16);
+}
+.m3d-search-btn {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  bottom: 2px;
+  width: 48px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 4px;
+  background: var(--green-600);
+  color: #fff;
+  cursor: pointer;
+  transition: background .18s;
+}
+.m3d-search-btn svg { width: 19px; height: 19px; }
+.m3d-search-btn:hover { background: var(--green-700); }
+.m3d-search-btn:focus-visible { outline: 2px solid #fff; outline-offset: -5px; }
+
+.m3d-geo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  padding: 12px 20px;
+  border: 2px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: .82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color .18s, color .18s;
+}
+.m3d-geo svg { width: 17px; height: 17px; }
+.m3d-geo:hover { border-color: var(--green-600); color: var(--green-700); }
+.m3d-geo[aria-busy="true"] { color: var(--muted); }
+
 .m3d-search-count {
-  font-size: .68rem;
-  font-weight: 800;
-  letter-spacing: .08em;
+  margin-top: 12px;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
   color: var(--muted);
-  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-
-/* ---------- les deux enseignes -------------------------------------------- */
-/* Zolpan et Tollens partagent le meme reseau : les deux logos sont poses en
-   clair au-dessus de la liste, avec leur propre compte de magasins. */
-.m3d-brands {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-bottom: 14px;
+/* Retour de la geolocalisation et de la recherche : discret a l'oeil, annonce
+   par role=status pour les lecteurs d'ecran. */
+.m3d-note {
+  max-width: 58ch;
+  margin: 10px auto 0;
+  color: var(--ink-soft);
+  font-size: .8rem;
+  line-height: 1.45;
 }
-.m3d-brand {
+.m3d-note:empty { display: none; }
+
+/* ---------- la carte ------------------------------------------------------ */
+.m3d-map {
+  position: relative;
+  height: clamp(420px, 62vh, 620px);
+  background: #e9e7e2;
+  border-bottom: 1px solid var(--line);
+}
+
+/* ---------- legende ------------------------------------------------------- */
+.m3d-legend {
+  position: absolute;
+  z-index: 22;
+  top: 50%;
+  right: 56px;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 1px 4px -1px rgba(0, 0, 0, .3);
+}
+.m3d-legend-btn { display: none; }
+.m3d-legend-items { display: flex; flex-direction: column; gap: 10px; }
+.m3d-legend-item {
   display: flex;
   align-items: center;
   gap: 9px;
-  min-width: 0;
-  padding: 9px 10px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: #fff;
-}
-.m3d-brand-mark {
-  flex: none;
-  width: 38px;
-  height: 38px;
-  display: grid;
-  place-items: center;
-  border-radius: 9px;
-  background: var(--green-600);
-  color: #fff;
-  font-size: 21px;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -.03em;
-}
-.m3d-brand--t .m3d-brand-mark { background: #1b2a5e; }
-.m3d-brand-name {
-  min-width: 0;
-  font-size: .82rem;
-  font-weight: 800;
-  color: var(--ink);
-  line-height: 1.15;
-  letter-spacing: -.01em;
-}
-.m3d-brand-name small {
-  display: block;
-  font-size: .68rem;
-  font-weight: 600;
-  color: var(--muted);
-  letter-spacing: 0;
+  font-size: .78rem;
+  color: var(--ink-soft);
   white-space: nowrap;
 }
-
-/* ---------- bouton d'enseigne, pose sur la carte ------------------------- */
-/* Un seul bouton flottant, en bas a droite au-dessus de la barre d'inclinaison :
-   il affiche ce qu'on regarde et annonce ce qu'il montrera au prochain appui.
-   Zolpan → Tollens → Zolpan. La pastille reprend le code couleur des logos. */
-.m3d-ui--brand {
-  /* Dégagé du bouton d'assistant, fixé en bas à droite de la fenêtre : sans
-     cette marge, la carte de légende passe dessous. */
-  bottom: 92px;
-  right: 14px;
-  padding: 4px;
-  max-width: calc(100% - 28px);
-}
-.m3d-brand-switch {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  min-width: 0;
-  padding: 5px 8px;
-  border: 0;
-  border-radius: 7px;
-  background: transparent;
-  text-align: left;
-  cursor: pointer;
-  font: inherit;
-  transition: background .16s var(--ease);
-}
-.m3d-brand-switch:hover { background: rgba(0, 150, 64, .09); }
-.m3d-switch-mark {
-  position: relative;
+.m3d-legend-mark {
   flex: none;
-  width: 32px;
-  height: 32px;
+  width: 22px;
+  height: 22px;
   display: grid;
   place-items: center;
-  border-radius: 8px;
+  border-radius: 5px;
   background: var(--green-600);
   color: #fff;
-  font-size: 18px;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -.03em;
-}
-.m3d-switch-mark--t { background: #1b2a5e; }
-.m3d-switch-mark--zt {
-  background: linear-gradient(90deg, var(--green-600) 0 50%, #1b2a5e 50% 100%);
-  font-size: 0;
-}
-.m3d-switch-z,
-.m3d-switch-t {
-  position: absolute;
-  top: 50%;
-  transform: translate(-50%, -50%);
   font-size: 12px;
   font-weight: 800;
   line-height: 1;
-  color: #fff;
+  letter-spacing: -.02em;
 }
-.m3d-switch-z { left: 25%; }
-.m3d-switch-t { left: 75%; }
-.m3d-switch-text {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
+.m3d-legend-mark--t { background: #1b2a5e; }
+.m3d-legend-mark--zt {
+  background: linear-gradient(90deg, var(--green-600) 0 50%, #1b2a5e 50% 100%);
+  font-size: 0;
 }
-.m3d-switch-now {
-  font-size: .76rem;
-  font-weight: 800;
-  color: var(--ink);
-  line-height: 1.1;
-  letter-spacing: -.01em;
-  white-space: nowrap;
-}
-.m3d-switch-next {
-  font-size: .63rem;
-  font-weight: 600;
-  color: var(--muted);
-  line-height: 1.15;
-  white-space: nowrap;
-}
-.m3d-switch-all {
-  flex: none;
-  align-self: stretch;
-  padding: 0 9px;
-  border: 0;
-  border-radius: 7px;
-  background: transparent;
-  color: var(--ink);
-  font: inherit;
-  font-size: .68rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background .16s var(--ease);
-}
-.m3d-switch-all:hover { background: rgba(11, 13, 11, .07); }
 
+/* ---------- annuaire ------------------------------------------------------ */
+.m3d-list-sec {
+  padding-block: clamp(34px, 5vw, 62px);
+  background: var(--soft);
+}
+.m3d-list-head { max-width: 66ch; margin-bottom: 20px; }
+.m3d-list-head h2 {
+  margin: 8px 0;
+  font-size: clamp(1.3rem, 2.4vw, 1.75rem);
+  letter-spacing: -.025em;
+}
+.m3d-list-head p {
+  color: var(--muted);
+  font-size: .9rem;
+  line-height: 1.55;
+}
 .m3d-list {
-  flex: 1 1 auto;
-  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 2px;
+  max-height: 620px;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 6px 8px 14px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
 }
 .m3d-item {
   display: grid;
@@ -1933,14 +1915,12 @@ a.pdv-phone:hover { text-decoration: underline; }
   color: var(--muted);
   line-height: 1.4;
 }
-.m3d-side-foot {
-  padding: 12px 20px 16px;
-  border-top: 1px solid var(--line);
-  font-size: .68rem;
+.m3d-list-foot {
+  margin-top: 14px;
+  font-size: .7rem;
   color: var(--muted);
   line-height: 1.5;
 }
-
 /* ---------- carte --------------------------------------------------------- */
 .m3d-map { position: relative; min-width: 0; }
 
@@ -2366,30 +2346,58 @@ a.pdv-phone:hover { text-decoration: underline; }
 
 /* ---------- responsive ---------------------------------------------------- */
 @media (max-width: 980px) {
-  .m3d-main {
-    grid-template-columns: 1fr;
-    grid-template-rows: minmax(0, 1fr) 52vh;
-    height: auto;
-  }
-  /* Empile, le panneau garde la place de la liste : le texte d'introduction et
-     la note de bas de panneau partent, l'essentiel reste (titre, enseignes,
-     recherche). */
-  .m3d-side { max-height: 50vh; }
-  .m3d-side-head { padding: 14px 16px 12px; }
-  .m3d-side-head h1 { font-size: 1.08rem; margin: 5px 0 0; }
-  .m3d-side-head p { display: none; }
-  .m3d-side-foot { display: none; }
-  .m3d-brands { margin: 12px 0 10px; }
-  .m3d-map { height: 52vh; min-height: 380px; }
+  .m3d-head { padding-block: 24px 20px; }
+  .m3d-map { height: 56vh; min-height: 400px; }
+  .m3d-legend { right: 26px; }
   .m3d-ui--tilt { bottom: 12px; padding: 7px 10px; gap: 8px; }
-  .m3d-ui--tilt label { display: none; }
+  /* Meme raison que pour le panier : le libelle disparait de la vue, pas de
+     l'arbre d'accessibilite. */
+  .m3d-ui--tilt label {
+    position: absolute;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
   .m3d-ui--brand { bottom: 64px; right: 12px; }
 }
 
+/* Sous 760 px la legende se replie : ouverte en permanence elle mangeait un
+   tiers de la carte. Le bouton prend sa place sous les controles de fond. */
+@media (max-width: 760px) {
+  .m3d-legend {
+    top: 58px;
+    right: auto;
+    left: 12px;
+    transform: none;
+    padding: 0;
+    gap: 0;
+    overflow: hidden;
+  }
+  .m3d-legend-btn {
+    display: block;
+    width: 100%;
+    padding: 8px 12px;
+    border: 0;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    font-size: .74rem;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+  }
+  .m3d-legend-btn:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
+  .m3d-legend-items { display: none; padding: 9px 12px 11px; }
+  .m3d-legend.is-open .m3d-legend-items { display: flex; }
+  .m3d-field { flex: 1 1 100%; }
+  .m3d-geo { flex: 1 1 100%; }
+}
+
 @media (max-width: 620px) {
-  .m3d-side { max-height: 50vh; }
-  .m3d-side-head { padding: 14px 14px 10px; }
-  .m3d-side-head h1 { font-size: 1rem; }
   .m3d-card { left: 10px; right: 10px; bottom: 10px; width: auto; padding: 15px 15px 13px; }
   .m3d-photo { height: 128px; margin: -15px -15px 12px; border-radius: 12px 12px 0 0; }
   .m3d-ui--tilt { left: 10px; right: 10px; transform: none; justify-content: space-between; }
@@ -2398,19 +2406,19 @@ a.pdv-phone:hover { text-decoration: underline; }
 }
 
 /* Sur la carte plein ecran, le bouton d'assistant (fixe en bas a droite)
-   recouvrait le curseur d'inclinaison et la legende. On empile les trois
-   couches au lieu de les superposer. */
+   recouvrait le curseur d'inclinaison. On empile les deux couches au lieu de
+   les superposer. */
 @media (max-width: 900px) {
   body:has(.m3d-ui--tilt) .m3d-ui--tilt { bottom: 70px; }
   body:has(.m3d-ui--tilt) .m3d-ui--brand { bottom: 126px; }
   body:has(.m3d-ui--tilt) .m3d-card { bottom: 70px; }
 }
 
+/* A l'impression la carte interactive ne dit rien : l'annuaire, si. */
 @media print {
-  .m3d-main { display: block; height: auto; }
-  .m3d-map { display: none; }
-  .m3d-side { max-height: none; border: 0; }
-  .m3d-list { overflow: visible; }
+  .m3d-head { padding-block: 0 8px; text-align: left; }
+  .m3d-map, .m3d-search-form, .m3d-geo, .m3d-search-count, .m3d-note { display: none; }
+  .m3d-list { max-height: none; overflow: visible; }
 }
 
 /* ==========================================================================
@@ -2590,8 +2598,7 @@ a.pdv-phone:hover { text-decoration: underline; }
 .field { margin-bottom: 16px; }
 .field:last-of-type { margin-bottom: 0; }
 
-.field > label,
-.fieldset-legend {
+.field > label {
   display: block;
   font-size: .76rem;
   font-weight: 800;
@@ -2846,7 +2853,7 @@ a.pdv-phone:hover { text-decoration: underline; }
 .proofs-src {
   padding: 13px 0 16px;
   font-size: .72rem;
-  color: #c8e6d5;
+  color: #dff3e8;
   line-height: 1.5;
 }
 
@@ -3178,22 +3185,11 @@ a.card:hover .card-go svg { transform: translateX(3px); }
   .brand-tile img { height: 44px; }
 }
 
-/* ---------- 30.16 Plans 3D : le panneau lateral tient sa hauteur ---------- */
-/* Le fil d'Ariane a rallonge la tete du panneau : sans flex:none, elle se
-   comprime et son haut passe sous la decoupe. Le nom et l'adresse de chaque
-   magasin etaient sur la meme ligne, colles l'un a l'autre. */
-.m3d-side-head { flex: none; }
-.m3d-side-foot { flex: none; }
+/* ---------- 30.16 Plans 3D : la liste tient ses lignes ------------------- */
+/* Le nom et l'adresse de chaque magasin se collaient sur la meme ligne. */
 .m3d-item-name,
 .m3d-item-addr { display: block; }
 .m3d-item-name { line-height: 1.3; }
-
-@media (max-width: 900px) {
-  .m3d-side-head { padding: 18px 16px 12px; }
-  .m3d-side-head h1 { font-size: 1.18rem; }
-  .m3d-side-head p { font-size: .78rem; margin-bottom: 12px; }
-  .m3d-brands { margin-bottom: 10px; }
-}
 
 /* ==========================================================================
    31. BOUTIQUE INTERNE
@@ -3310,7 +3306,19 @@ a.card:hover .card-go svg { transform: translateX(3px); }
   .header-cart { padding: 0 11px; }
 }
 @media (max-width: 900px) {
-  .header-cart-lbl { display: none; }
+  /* Le libelle part de la vue mais reste dans l'arbre d'accessibilite : sans
+     lui, la pastille seule (masquee quand le panier est vide) ne nomme plus
+     le lien. */
+  .header-cart-lbl {
+    position: absolute;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
   .header-cart { width: 38px; padding: 0; justify-content: center; gap: 0; }
   .header-cart-nb {
     position: absolute;
@@ -3675,7 +3683,7 @@ a.card:hover .card-go svg { transform: translateX(3px); }
 }
 
 /* ---------- 31.6 Fiche produit ---------- */
-.breadcrumb--light { padding-block: clamp(18px, 2.4vw, 26px) 0; }
+.breadcrumb--light { padding-block: clamp(18px, 2.4vw, 26px) 0; color: #6b726d; }
 
 .pdp { padding-block: clamp(20px, 2.8vw, 34px) clamp(40px, 5vw, 64px); }
 
