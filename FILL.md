@@ -1,8 +1,11 @@
 # À compléter avant la mise en ligne
 
-Deux pages contiennent des informations que seul l'exploitant du magasin
+Quatre pages contiennent des informations que seul l'exploitant du magasin
 possède. Elles sont surlignées en vert dans le texte et listées ici dans
 l'ordre où elles apparaissent.
+
+Total : **23 champs**, dont 8 valeurs distinctes — la raison sociale, l'adresse
+électronique du magasin, le médiateur et l'hébergeur reviennent plusieurs fois.
 
 ## `mentions-legales.html` — 14 champs
 
@@ -22,6 +25,28 @@ l'ordre où elles apparaissent.
 | 12 | Site internet de l'hébergeur | Contrat d'hébergement |
 | 13 | Adresse électronique dédiée aux données personnelles | À créer si besoin |
 | 14 | Nom, adresse et site du médiateur de la consommation | Fédération professionnelle de l'enseigne |
+
+## `cgv.html` — 5 champs
+
+| # | Champ | Où le trouver |
+|---|-------|---------------|
+| 1 | Raison sociale de la société exploitante | Identique au champ 1 ci-dessus |
+| 2 | Adresse électronique du magasin | Identique au champ 7 ci-dessus |
+| 3 | Nom du médiateur de la consommation | Identique au champ 14 ci-dessus |
+| 4 | Adresse postale du médiateur | Identique au champ 14 ci-dessus |
+| 5 | Site internet du médiateur | Identique au champ 14 ci-dessus |
+
+Le médiateur est obligatoire pour tout professionnel vendant à des
+particuliers (article L612-1 du code de la consommation) : sans lui, les
+conditions ne sont pas opposables et l'adhésion à un médiateur est une
+obligation légale, pas une option. Il doit être saisi après une réclamation
+écrite restée sans réponse satisfaisante sous un mois.
+
+## `contact.html` — 1 champ
+
+| # | Champ | Où le trouver |
+|---|-------|---------------|
+| 1 | Adresse électronique du magasin | Identique au champ 7 ci-dessus |
 
 ## `confidentialite.html` — 3 champs
 
@@ -51,15 +76,19 @@ s'affiche grisé avec la raison écrite : rien ne casse, rien ne fuit.
 2. Remplacer tout le `<span class="fill" …>…</span>` par la valeur, en texte
    simple — pas de `<span>` conservé.
 3. Quand une page n'a plus aucun `class="fill"`, supprimer son bandeau
-   `.legal-todo`.
+   `.legal-todo` et la ligne correspondante de ce fichier.
 4. Vérifier ensuite le rendu sur 375 px : les valeurs longues (raison sociale,
    adresse d'hébergeur) doivent passer à la ligne sans déborder.
+5. Mettre à jour la date de version affichée dans `.legal-meta` de la page
+   touchée, et le `lastmod` de son entrée dans `sitemap.xml`.
 
 ## Ce qui est déjà en place et ne demande rien
 
 - Aucun formulaire n'envoie de données : la page de devis compose un
   récapitulatif côté navigateur et propose le téléphone, la copie ou l'e-mail.
-- Aucune mesure d'audience, aucun cookie, aucun stockage local.
+- Aucune mesure d'audience, aucun cookie de suivi, aucun compte utilisateur.
+  Le panier vit dans le stockage local du navigateur (`zolpan-panier-v1`) et
+  n'est lu qu'après validation de sa forme ; il ne quitte jamais l'appareil.
 - Les seuls tiers contactés sont IGN Géoplateforme (tuiles de carte) et
   zolpan.fr (fiches magasins ouvertes dans un nouvel onglet). La police Inter
   est servie depuis `assets/fonts/` : plus aucune requête vers Google Fonts.

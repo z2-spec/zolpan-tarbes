@@ -826,6 +826,31 @@ p { text-wrap: pretty; }
 .legal-meta { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 22px; font-size: .76rem; color: var(--muted); }
 .legal-note { margin-top: 22px; padding: 14px 16px; border-radius: 10px; background: var(--soft); border: 1px solid var(--line); font-size: .85rem; }
 
+/* Sommaire des CGV : une suite de liens courts, deux colonnes des qu'il y a la
+   place. Il sert autant a sauter a une clause qu'a voir d'un oeil ce que le
+   document couvre. */
+.legal-toc {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 6px 18px;
+  margin-top: 26px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--soft);
+}
+.legal-toc a {
+  font-size: .84rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  text-decoration: none;
+  padding: 3px 0;
+  border-bottom: 1px solid transparent;
+}
+.legal-toc a:hover { color: var(--green-700); border-bottom-color: var(--green); }
+.legal-toc a:focus-visible { outline: 2px solid var(--green-600); outline-offset: 2px; border-radius: 3px; }
+.legal-doc h2[id] { scroll-margin-top: 96px; }
+
 /* ---------- 17. Apparition ---------- */
 .js .reveal { opacity: 0; }
 .js .reveal.is-in { animation: rise .65s var(--ease) both; }
