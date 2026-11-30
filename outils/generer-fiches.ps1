@@ -161,9 +161,9 @@ function Eur([double]$n) {
 # ne doit pas être un gabarit vide avec un nom différent.
 $conseils = @{
     'interieur'   = "Sur un plâtre neuf, une sous-couche puis deux couches fines valent mieux qu'une couche épaisse : le film sèche uniformément et la teinte ne marbre pas. Sur une ancienne peinture lessivable, un ponçage léger au 120 suffit à donner l'accroche."
-    'facade'      = "Une façade se traite par le haut : on commence par les corniches et les tableaux, on finit par le bas. Par temps chaud, on peint le matin ou en fin d'après-midi, jamais en plein soleil — le film tire trop vite et laisse des raccords."
+    'facade'      = "Une façade se traite par le haut : on commence par les corniches et les tableaux, on finit par le bas. Par temps chaud, on peint le matin ou en fin d'après-midi, jamais en plein soleil : le film tire trop vite et laisse des raccords."
     'bois-metal'  = "Le bois et le métal demandent un support propre et dégraissé avant tout. Sur métal, une couche d'accrochage anticorrosion avant la finition ; sur bois extérieur, un fond dur avant laque ou lasure."
-    'sols'        = "Un sol se prépare avant d'être peint : dépoussiéré, dégraissé, et toujours un primaire d'accrochage si le support poudre ou s'il est carrelé. Respecter le temps de recouvrement indiqué sur le pot — c'est lui qui décide de la tenue."
+    'sols'        = "Un sol se prépare avant d'être peint : dépoussiéré, dégraissé, et toujours un primaire d'accrochage si le support poudre ou s'il est carrelé. Respecter le temps de recouvrement indiqué sur le pot : c'est lui qui décide de la tenue."
     'revetements' = "Un mur fissuré se répare avant de se couvrir. La toile de verre ponte les microfissures, elle ne les supprime pas : on rebouche les trous, on laisse sécher, puis on pose. Le papier intissé se décolle à sec, sans trempage."
     'preparation' = "L'outillage fait la moitié du résultat. Un rouleau qui peluche dans la première couche se voit sous la lumière rasante ; un bac stable évite de repeindre la bâche. Le magasin tient les trois grains d'abrasif et les largeurs de pinceau qui vont avec."
 }
@@ -371,7 +371,7 @@ foreach ($p in $produits) {
           <img id="pdp-img" src="../{{PHOTO}}-800.jpg" srcset="../{{PHOTO}}-480.jpg 480w, ../{{PHOTO}}-800.jpg 800w, ../{{PHOTO}}-1280.jpg 1280w" sizes="(max-width:860px) 92vw, 520px" alt="{{ALT}}" width="800" height="450" decoding="async">
         </figure>
         <p class="pdp-legend">
-          Rendu de finition — l'aspect du film, pas le conditionnement livré.
+          Rendu de finition : l'aspect du film, pas le conditionnement livré.
         </p>
       </div>
 
@@ -458,7 +458,6 @@ foreach ($p in $produits) {
   <section class="section" id="pdp-similaire-sec">
     <div class="wrap">
       <div class="section-head">
-        <span class="eyebrow">{{SIMTITRE}}</span>
         <h2 id="pdp-fam-titre">À voir aussi</h2>
       </div>
       <div class="shop-grid shop-grid--mini" id="pdp-similaires">{{SIMS}}</div>
@@ -488,7 +487,6 @@ foreach ($p in $produits) {
         Replace('{{SPECS}}', $sbSpec.ToString()).
         Replace('{{TARIFS}}', $sbTarif.ToString()).
         Replace('{{CONSEIL}}', (Esc $conseil)).
-        Replace('{{SIMTITRE}}', (Esc $simTitre)).
         Replace('{{SIMS}}', $sbSim.ToString())
 
     $tete = $HEAD.
