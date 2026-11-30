@@ -985,24 +985,16 @@
   }
 
   function bindFilter() {
-    if (!el.brandSwitch) return;
-
-    el.brandSwitch.addEventListener("click", function () {
-      /* all -> z -> t -> zt -> all : la bascule fait le tour des quatre vues,
-         dans le meme ordre que la legende. */
-      var suite = { all: "z", z: "t", t: "zt", zt: "all" };
-      setBrand(suite[brandFilter] || "z");
-    });
-
-    if (el.brandAll) {
-      el.brandAll.addEventListener("click", function () { setBrand("all"); });
-    }
-
-    paintBrandSwitch();
+    /* Plus de bascule d'enseigne flottante : la legende porte les trois
+       filtres, elle est visible sur la carte et son etat se lit a l'oeil.
+       bindLegend() pose les ecouteurs, paintLegend() peint l'etat. */
+    paintLegend();
   }
 
+  var FILTRES = { all: 1, z: 1, t: 1, zt: 1 };
+
   function setBrand(next) {
-    if (!BRAND_STATE[next]) next = "all";
+    if (!FILTRES[next]) next = "all";
     if (brandFilter === next) return;
     brandFilter = next;
 
@@ -1015,35 +1007,9 @@
       }
     }
 
-    paintBrandSwitch();
+    paintLegend();
     applyFilters();
     schedule();
-  }
-
-  /* Le bouton dit ce qu'on regarde et ce qu'il montrera ensuite : pas besoin de
-     legende, l'etat et l'action tiennent dans le meme libelle. */
-  var BRAND_STATE = {
-    all: { now: "Zolpan + Tollens", next: "Voir Zolpan seulement", mark: "zt" },
-    z: { now: "Zolpan seulement", next: "Voir Tollens seulement", mark: "z" },
-    t: { now: "Tollens seulement", next: "Voir les deux enseignes", mark: "t" },
-    zt: { now: "Les deux enseignes", next: "Voir tout le r\u00e9seau", mark: "zt" }
-  };
-
-  function paintBrandSwitch() {
-    var st = BRAND_STATE[brandFilter] || BRAND_STATE.all;
-
-    if (el.brandNow) el.brandNow.textContent = st.now;
-    if (el.brandNext) el.brandNext.textContent = st.next;
-
-    if (el.brandMark) {
-      el.brandMark.className = "m3d-switch-mark m3d-switch-mark--" + st.mark;
-      el.brandMark.innerHTML = st.mark === "zt"
-        ? '<span class="m3d-switch-z">Z</span><span class="m3d-switch-t">T</span>'
-        : st.mark === "t" ? "T" : "Z";
-    }
-
-    if (el.brandAll) el.brandAll.hidden = brandFilter === "all";
-    paintLegend();
   }
 
   /* ---------- chrome ------------------------------------------------------- */
@@ -1146,11 +1112,6 @@
     el.layerButtons = Array.prototype.slice.call(
       document.querySelectorAll("[data-layer]")
     );
-    el.brandSwitch = document.getElementById("m3d-brand-switch");
-    el.brandNow = document.getElementById("m3d-brand-now");
-    el.brandNext = document.getElementById("m3d-brand-next");
-    el.brandMark = document.getElementById("m3d-brand-mark");
-    el.brandAll = document.getElementById("m3d-brand-all");
     if (!STORES.length) {
       el.viewport.innerHTML =
         '<p class="m3d-fallback">La carte n\'a pas pu charger ses donn\u00e9es. ' +

@@ -2437,7 +2437,6 @@ a.pdv-phone:hover { text-decoration: underline; }
     white-space: nowrap;
     border: 0;
   }
-  .m3d-ui--brand { bottom: 64px; right: 12px; }
 }
 
 /* Sous 760 px la legende se replie : ouverte en permanence elle mangeait un
@@ -2478,9 +2477,8 @@ a.pdv-phone:hover { text-decoration: underline; }
   .m3d-photo { height: 128px; margin: -15px -15px 12px; border-radius: 12px 12px 0 0; }
   .m3d-ui--tilt { left: 10px; right: 10px; transform: none; justify-content: space-between; }
   .m3d-ui--tilt input[type="range"] { flex: 1 1 auto; width: auto; }
-  .m3d-ui--brand { right: 10px; bottom: 66px; }
-  /* Le curseur d'inclinaison occupe toute la largeur en bas : le bouton de la
-     carte se pose au-dessus de lui, a gauche, sans le recouvrir. */
+  /* Le curseur d'inclinaison occupe toute la largeur en bas : le bouton
+     d'agrandissement se pose au-dessus de lui, a gauche. */
   .m3d-ui--grand { left: 10px; bottom: 126px; }
 }
 
@@ -2489,7 +2487,6 @@ a.pdv-phone:hover { text-decoration: underline; }
    les superposer. */
 @media (max-width: 900px) {
   body:has(.m3d-ui--tilt) .m3d-ui--tilt { bottom: 70px; }
-  body:has(.m3d-ui--tilt) .m3d-ui--brand { bottom: 126px; }
   body:has(.m3d-ui--tilt) .m3d-card { bottom: 70px; }
 }
 
