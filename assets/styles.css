@@ -1194,6 +1194,68 @@ p { text-wrap: pretty; }
 .asg-msg--user a { color: #fff; }
 .asg-msg strong { color: var(--ink); }
 .asg-msg--user strong { color: #fff; }
+/* Une réponse qui porte un renvoi occupe toute la largeur : le bloc de
+   contact en dessous n'a pas la place de respirer sur 88 %. */
+.asg-msg--wide { max-width: 100%; }
+
+/* Bloc de renvoi au comptoir. Il apparaît sous la réponse, jamais à sa place :
+   le visiteur garde ce que l'assistant savait, et voit où finir. */
+.asg-handoff {
+  margin-top: 11px;
+  padding: 12px 13px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: #fff;
+}
+.asg-handoff__why {
+  margin: 0;
+  font-size: .78rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.asg-handoff__tel {
+  display: block;
+  margin: 8px 0 2px;
+  font-size: 1.06rem;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  color: var(--green-700);
+  text-decoration: none;
+}
+.asg-handoff__tel:hover { text-decoration: underline; }
+.asg-handoff__where {
+  margin: 0;
+  font-size: .72rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.asg-handoff__acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.asg-handoff__acts a {
+  font-size: .74rem;
+  font-weight: 700;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color .2s, color .2s, background .2s;
+}
+.asg-handoff__acts a:hover { border-color: var(--green); color: var(--green-700); }
+.asg-handoff__acts a:first-child {
+  background: var(--green-600);
+  border-color: var(--green-600);
+  color: #fff;
+}
+.asg-handoff__acts a:first-child:hover {
+  background: var(--green-700);
+  border-color: var(--green-700);
+  color: #fff;
+}
 
 .asg-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 12px; background: var(--soft); }
 .asg-chip {
