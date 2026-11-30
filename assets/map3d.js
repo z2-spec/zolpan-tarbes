@@ -931,6 +931,41 @@
     if (el.legendReset) el.legendReset.hidden = brandFilter === "all";
   }
 
+  /* ---------- carte agrandie ----------------------------------------------- */
+  /* L'etat vit sur <body> : la carte s'allonge, l'annuaire s'efface. Le
+     libelle du bouton dit l'action, pas l'etat — meme regle que "Voir la
+     legende", donc pas de aria-pressed qui doublerait l'information. */
+  function bindGrand() {
+    if (!el.grand) return;
+
+    function peint() {
+      var grand = document.body.classList.contains("carte-grande");
+      if (el.grandTxt) el.grandTxt.textContent = grand ? "R\u00e9duire la carte" : "Agrandir la carte";
+    }
+
+    el.grand.addEventListener("click", function () {
+      var grand = !document.body.classList.contains("carte-grande");
+      document.body.classList.toggle("carte-grande", grand);
+      peint();
+
+      /* Sans ce recentrage, l'agrandissement se paie d'un defilement a la
+         main : la carte pousse l'annuaire hors de l'ecran mais reste sous le
+         pli. 74 px = hauteur de l'en-tete colle. */
+      if (grand && el.mapSec) {
+        var y = el.mapSec.getBoundingClientRect().top + window.pageYOffset - 74;
+        try {
+          window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+        } catch (e) {
+          window.scrollTo(0, Math.max(0, y));
+        }
+      }
+
+      schedule();
+    });
+
+    peint();
+  }
+
   function bindSearch() {
     if (el.search) {
       el.search.addEventListener("input", function () {
@@ -1098,6 +1133,9 @@
     el.legendBtn = document.getElementById("m3d-legend-btn");
     el.legendItems = document.getElementById("m3d-legend-items");
     el.legendReset = document.getElementById("m3d-legend-reset");
+    el.grand = document.getElementById("m3d-grand");
+    el.grandTxt = document.getElementById("m3d-grand-txt");
+    el.mapSec = document.querySelector(".m3d-map");
     el.zoomIn = document.getElementById("m3d-zoom-in");
     el.zoomOut = document.getElementById("m3d-zoom-out");
     el.zoomLabel = document.getElementById("m3d-zoom-label");
@@ -1131,6 +1169,7 @@
     bindFilter();
     bindChrome();
     bindLegend();
+    bindGrand();
 
     /* Vue d'ouverture : la France entiere, tous les points visibles d'un coup. */
     centerOn(46.8, 1.9, 6);

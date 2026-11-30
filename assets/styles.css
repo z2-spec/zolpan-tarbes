@@ -2210,14 +2210,46 @@ a.pdv-phone:hover { text-decoration: underline; }
   font-variant-numeric: tabular-nums;
 }
 
+/* ---------- carte agrandie ------------------------------------------------ */
+.m3d-ui--grand { bottom: 18px; left: 14px; padding: 4px; }
+.m3d-ui--grand button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  font: inherit;
+  font-size: .76rem;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .16s, color .16s;
+}
+.m3d-ui--grand button:hover { background: var(--soft); color: var(--green-700); }
+.m3d-ui--grand button:focus-visible { outline: 2px solid var(--green-600); outline-offset: 1px; }
+.m3d-ui--grand svg { width: 15px; height: 15px; flex: none; }
+.m3d-grand-ico--fermer { display: none; }
+.carte-grande .m3d-grand-ico--ouvrir { display: none; }
+.carte-grande .m3d-grand-ico--fermer { display: block; }
+
+/* Carte seule : l'annuaire s'efface et la carte prend la hauteur de l'ecran
+   sous l'en-tete colle de 74 px. */
+.carte-grande #annuaire { display: none; }
+.carte-grande .m3d-map { height: calc(100vh - 74px); min-height: 460px; }
+@supports (height: 100svh) {
+  .carte-grande .m3d-map { height: calc(100svh - 74px); }
+}
+
 .m3d-ui--tilt {
   bottom: 18px;
   left: 50%;
   transform: translateX(-50%);
   padding: 8px 12px;
   gap: 10px;
-}
-.m3d-ui--tilt label {
+}.m3d-ui--tilt label {
   font-size: .66rem;
   font-weight: 800;
   letter-spacing: .1em;
@@ -2447,6 +2479,9 @@ a.pdv-phone:hover { text-decoration: underline; }
   .m3d-ui--tilt { left: 10px; right: 10px; transform: none; justify-content: space-between; }
   .m3d-ui--tilt input[type="range"] { flex: 1 1 auto; width: auto; }
   .m3d-ui--brand { right: 10px; bottom: 66px; }
+  /* Le curseur d'inclinaison occupe toute la largeur en bas : le bouton de la
+     carte se pose au-dessus de lui, a gauche, sans le recouvrir. */
+  .m3d-ui--grand { left: 10px; bottom: 126px; }
 }
 
 /* Sur la carte plein ecran, le bouton d'assistant (fixe en bas a droite)
