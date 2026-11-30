@@ -1,4 +1,4 @@
-# Garde-fou de securite du site Zolpan Tarbes.
+﻿# Garde-fou de securite du site Zolpan Tarbes.
 #
 # Verifie, a chaque poussee, que rien n'a rouvert une porte fermee : CSP
 # absente ou affaiblie, gestionnaire d'evenement en ligne, lien javascript:,
@@ -395,6 +395,38 @@ if (Test-Path $robots) {
     if (-not $texte.Contains($chemin)) {
       [void]$avertissements.Add("robots.txt : " + $chemin + " n'est pas exclu de l'index")
     }
+  }
+}
+
+# --- structure du document : <main> avant le pied de page, h1 en tete --------
+# Un generateur a deja produit 50 fiches dont le pied de page passait AVANT le
+# contenu : le document restait lisible (le navigateur rattrape), mais l'ordre
+# des titres partait de h3 et le pied de page s'affichait au-dessus du produit.
+foreach ($page in $pages) {
+  $texte = Lire $page.FullName
+  $nom = $page.FullName.Substring($racine.Length + 1)
+
+  $iMain  = $texte.IndexOf("<main")
+  $iFoot  = $texte.IndexOf('<footer class="site-footer"')
+  $iClose = $texte.IndexOf("</body>")
+
+  if ($iMain -ge 0 -and $iFoot -ge 0 -and $iMain -gt $iFoot) {
+    [void]$erreurs.Add($nom + " : le pied de page precede <main>")
+  }
+  if ($iMain -ge 0 -and $iClose -ge 0 -and $iClose -lt $iMain) {
+    [void]$erreurs.Add($nom + " : </body> precede <main>")
+  }
+  if (([regex]::Matches($texte, '</html>')).Count -ne 1) {
+    [void]$erreurs.Add($nom + " : </html> doit apparaitre une seule fois")
+  }
+
+  $premier = [regex]::Match($texte, '<h([1-6])[\s>]')
+  if ($premier.Success -and $premier.Groups[1].Value -ne "1") {
+    [void]$erreurs.Add($nom + " : le premier titre est h" + $premier.Groups[1].Value + ", pas h1")
+  }
+
+  if ($texte -match 'href="#"') {
+    [void]$erreurs.Add($nom + " : lien href=`"#`" (cible inexistante)")
   }
 }
 

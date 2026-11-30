@@ -114,18 +114,33 @@ if (($produits | ForEach-Object { $_.slug } | Sort-Object -Unique).Count -ne 50)
 # ------------------------------------------------------------------ Chrome
 
 $l = [IO.File]::ReadAllLines($TPL, $utf8)
-$iBody = -1; $iMain = -1; $iFoot = -1
+$iBody = -1; $iMain = -1; $iFoot = -1; $iClose = -1
 for ($i = 0; $i -lt $l.Count; $i++) {
     if ($iBody -lt 0 -and $l[$i].Trim() -eq '<body>') { $iBody = $i }
     if ($iMain -lt 0 -and $l[$i].Trim() -eq '<main>') { $iMain = $i }
     if ($iFoot -lt 0 -and $l[$i] -match '<footer class="site-footer">') { $iFoot = $i }
+    if ($iClose -lt 0 -and $l[$i].Trim() -eq '</body>') { $iClose = $i }
 }
-if ($iBody -lt 0 -or $iMain -lt 0 -or $iFoot -lt 0) { throw "reperes body/main/footer introuvables dans le gabarit" }
+if ($iBody -lt 0 -or $iMain -lt 0 -or $iFoot -lt 0 -or $iClose -lt 0) {
+    throw "reperes body/main/footer introuvables dans le gabarit"
+}
+if (-not ($iBody -lt $iMain -and $iMain -lt $iFoot -and $iFoot -lt $iClose)) {
+    throw "ordre body/main/footer/body-close inattendu dans le gabarit"
+}
 
-$chrome = (($l[($iBody + 1)..($iMain - 1)] -join "`n") + "`n" + ($l[$iFoot..($l.Count - 1)] -join "`n"))
-$chrome = [regex]::Replace($chrome, 'href="(?!https?:|tel:|mailto:|#|data:)', 'href="../')
-$chrome = [regex]::Replace($chrome, 'src="(?!https?:|data:)', 'src="../')
-if ($chrome -match 'href="\.\./\.\./') { throw "double prefixe dans le chrome" }
+# Deux morceaux distincts : ce qui precede <main> (barre haute, en-tete, menu)
+# et ce qui le suit (pied de page, scripts). Les joindre en un seul bloc
+# placait le pied de page AVANT le contenu : la fiche produit s'affichait
+# sous le pied de page.
+$chromeTete = ($l[($iBody + 1)..($iMain - 1)] -join "`n")
+$chromePied = ($l[$iFoot..($iClose - 1)] -join "`n")
+foreach ($bloc in @('chromeTete', 'chromePied')) {
+    $v = Get-Variable -Name $bloc -ValueOnly
+    $v = [regex]::Replace($v, 'href="(?!https?:|tel:|mailto:|#|data:)', 'href="../')
+    $v = [regex]::Replace($v, 'src="(?!https?:|data:)', 'src="../')
+    if ($v -match 'href="\.\./\.\./') { throw ("double prefixe dans " + $bloc) }
+    Set-Variable -Name $bloc -Value $v
+}
 
 # ------------------------------------------------------------------ Outils
 
@@ -188,12 +203,10 @@ $HEAD = @'
 <body data-produit="{{SLUG}}" data-racine="../">
 '@
 
+# Le pied de page et les scripts communs viennent du gabarit (chromePied).
+# Les fiches ajoutent produit.js, absent de produits.html.
 $FOOT = @'
-<script src="../assets/app.js" defer></script>
-<script src="../assets/produits-data.js" defer></script>
-<script src="../assets/panier.js" defer></script>
 <script src="../assets/produit.js" defer></script>
-<script src="../assets/assistant.js" defer></script>
 </body>
 </html>
 '@
@@ -488,7 +501,7 @@ foreach ($p in $produits) {
         Replace('{{JSONLD}}', $jsonld).
         Replace('{{SLUG}}', $p.slug)
 
-    $html = $tete + "`n" + $chrome + "`n" + $corps + "`n" + $FOOT
+    $html = $tete + "`n" + $chromeTete + "`n" + $corps + "`n" + $chromePied + "`n" + $FOOT
 
     # Aucun jeton non substitue ne doit partir en production.
     if ($html -match '\{\{[A-Z]+\}\}') {

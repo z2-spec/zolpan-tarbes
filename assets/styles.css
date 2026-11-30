@@ -2762,7 +2762,7 @@ a.pdv-phone:hover { text-decoration: underline; }
   border-radius: var(--radius);
   padding: 16px 16px 14px;
 }
-.devis-recap h3 {
+.devis-recap h2 {
   margin: 0 0 8px;
   font-size: .86rem;
   font-weight: 800;
