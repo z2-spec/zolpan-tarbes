@@ -328,10 +328,23 @@
 
       <div class="m3d-legend" id="m3d-legend">
         <button type="button" class="m3d-legend-btn" id="m3d-legend-btn" aria-expanded="false" aria-controls="m3d-legend-items">Voir la légende</button>
-        <div class="m3d-legend-items" id="m3d-legend-items">
-          <span class="m3d-legend-item"><span class="m3d-legend-mark m3d-legend-mark--z" aria-hidden="true">Z</span>Point de vente Zolpan</span>
-          <span class="m3d-legend-item"><span class="m3d-legend-mark m3d-legend-mark--t" aria-hidden="true">T</span>Point de vente Tollens</span>
-          <span class="m3d-legend-item"><span class="m3d-legend-mark m3d-legend-mark--zt" aria-hidden="true"></span>Les deux enseignes</span>
+        <div class="m3d-legend-items" id="m3d-legend-items" role="group" aria-label="Filtrer la carte par enseigne">
+          <button type="button" class="m3d-legend-item" data-brand="z" aria-pressed="false">
+            <span class="m3d-legend-mark m3d-legend-mark--z" aria-hidden="true">Z</span>
+            <span class="m3d-legend-txt">Point de vente Zolpan</span>
+            <span class="m3d-legend-nb">266</span><span class="sr-only"> points de vente</span>
+          </button>
+          <button type="button" class="m3d-legend-item" data-brand="t" aria-pressed="false">
+            <span class="m3d-legend-mark m3d-legend-mark--t" aria-hidden="true">T</span>
+            <span class="m3d-legend-txt">Point de vente Tollens</span>
+            <span class="m3d-legend-nb">249</span><span class="sr-only"> points de vente</span>
+          </button>
+          <button type="button" class="m3d-legend-item" data-brand="zt" aria-pressed="false">
+            <span class="m3d-legend-mark m3d-legend-mark--zt" aria-hidden="true"></span>
+            <span class="m3d-legend-txt">Les deux enseignes</span>
+            <span class="m3d-legend-nb">232</span><span class="sr-only"> points de vente</span>
+          </button>
+          <button type="button" class="m3d-legend-reset" id="m3d-legend-reset" hidden>Tout afficher</button>
         </div>
       </div>
 

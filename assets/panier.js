@@ -11,6 +11,7 @@
      .changerQte(ref, vol, qte)
      .retirer(ref, vol)
      .vider()
+     .remplacer(liste)           -> bool, restaure un panier complet
      .nb()                       -> nombre d'articles
      .total()                    -> montant TTC
      .euros(n)                   -> "1 234,50 €"
@@ -176,6 +177,53 @@
     vider: function () {
       ecritStockage([]);
       emet();
+    },
+
+    /* Restauration apres un vidage : la liste vient de la page, pas du
+       stockage, mais elle traverse les memes bornes qu'une lecture — ref et
+       vol en chaine courte, qte ramenee dans [1,99], reference absente du
+       catalogue jetee, doublon fusionne. Retourne false si rien n'a pu etre
+       remis, pour que l'appelant ne fete pas une restauration vide. */
+    remplacer: function (liste) {
+      if (!liste || typeof liste.length !== "number") { return false; }
+      var cat = window.CATALOGUE;
+      var out = [];
+      var vus = {};
+      for (var i = 0; i < liste.length && out.length < 200; i++) {
+        var l = liste[i];
+        if (!l || typeof l !== "object") { continue; }
+        var ref = chaineCourte(l.ref, REF_MAX);
+        var vol = chaineCourte(l.vol, VOL_MAX);
+        var qte = entierQte(l.qte);
+        if (!ref || !vol || !qte) { continue; }
+
+        if (cat) {
+          var p = cat.parRef(ref);
+          if (!p) { continue; }
+          var connu = false;
+          for (var j = 0; j < p.condos.length; j++) {
+            if (p.condos[j].vol === vol) { connu = true; break; }
+          }
+          if (!connu) { continue; }
+          ref = p.ref;
+        }
+
+        if (vus[ref + "\u0000" + vol]) {
+          for (var k = 0; k < out.length; k++) {
+            if (out[k].ref === ref && out[k].vol === vol) {
+              out[k].qte = Math.min(99, out[k].qte + qte);
+              break;
+            }
+          }
+          continue;
+        }
+        vus[ref + "\u0000" + vol] = true;
+        out.push({ ref: ref, vol: vol, qte: qte });
+      }
+
+      ecritStockage(out);
+      emet();
+      return out.length > 0;
     }
   };
 

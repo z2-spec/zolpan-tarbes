@@ -28,6 +28,11 @@
   /* Verrou de soumission : deux clics rapides ne doivent pas produire deux
      demandes. */
   var envoiEnCours = false;
+  /* Vidage : la confirmation se fait dans la page, pas dans une boite du
+     navigateur. viderArme porte l'etat, dernierPanier la sauvegarde qui
+     permet d'annuler un vidage confirme. */
+  var viderArme = false;
+  var dernierPanier = null;
 
   function el(id) { return document.getElementById(id); }
   function euros(n) { return window.PANIER.euros(n); }
@@ -86,12 +91,94 @@
     if (vide) {
       var cta = el("cart-envoyer");
       if (cta) { cta.disabled = true; }
+      if (dernierPanier && dernierPanier.length) { montrUndo(); } else { cacheUndo(); }
       return;
     }
 
+    /* Un article est revenu : la sauvegarde du vidage ne correspond plus au
+       panier affiche, elle ne doit pas pouvoir le remplacer. */
+    dernierPanier = null;
+    viderArme = false;
+    cacheUndo();
+
     el("cart-lignes").innerHTML = lignes.map(ligneHtml).join("");
     brancheLignes();
+    rendActions();
     majTotaux();
+  }
+
+  /* Barre d'actions sous les articles. Deux etats : repos, puis confirmation
+     nommee. Le focus suit le changement d'etat — il arrive sur le bouton de
+     confirmation, revient sur "Vider le panier" apres annulation. */
+  function rendActions() {
+    var box = el("cart-actions");
+    if (!box) { return; }
+
+    if (!viderArme) {
+      box.classList.remove("cart-actions--confirm");
+      box.innerHTML =
+        '<a class="btn btn--outline btn--sm" href="catalogue.html">Continuer les achats</a>' +
+        '<button type="button" class="cart-vider" id="cart-vider">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg>' +
+          '<span>Vider le panier</span>' +
+        '</button>';
+      el("cart-vider").addEventListener("click", function () {
+        viderArme = true;
+        rendActions();
+      });
+      return;
+    }
+
+    var n = nbArticles();
+    box.classList.add("cart-actions--confirm");
+    box.innerHTML =
+      '<div class="cart-confirm" role="group" aria-label="Confirmer le vidage du panier">' +
+        '<p class="cart-confirm-q">Vider ' +
+          (n > 1 ? "les " + n + " articles" : "l'article") + ' du panier ?</p>' +
+        '<div class="cart-confirm-btns">' +
+          '<button type="button" class="btn btn--outline btn--sm" id="cart-vider-non">Annuler</button>' +
+          '<button type="button" class="btn btn--danger btn--sm" id="cart-vider-oui">Oui, vider le panier</button>' +
+        '</div>' +
+      '</div>';
+
+    el("cart-vider-non").addEventListener("click", annuleVider);
+    el("cart-vider-oui").addEventListener("click", confirmeVider);
+    el("cart-vider-oui").focus();
+  }
+
+  function annuleVider() {
+    viderArme = false;
+    rendActions();
+    var b = el("cart-vider");
+    if (b) { b.focus(); }
+  }
+
+  function confirmeVider() {
+    /* On garde ref, vol et qte seuls : le prix et le produit seront relus au
+       catalogue par PANIER.remplacer(). */
+    dernierPanier = lignes.map(function (l) {
+      return { ref: l.ref, vol: l.vol, qte: l.qte };
+    });
+    viderArme = false;
+    window.PANIER.vider();
+    rend();
+    var b = el("cart-vide-undo-btn");
+    if (b) { b.focus(); }
+  }
+
+  function montrUndo() {
+    var box = el("cart-vide-undo");
+    var txt = el("cart-vide-undo-txt");
+    if (!box || !txt) { return; }
+    var n = dernierPanier.reduce(function (s, l) { return s + l.qte; }, 0);
+    txt.textContent = (n > 1 ? n + " articles retirés" : "1 article retiré") +
+      " du panier. Vous pouvez revenir en arrière.";
+    box.hidden = false;
+  }
+
+  function cacheUndo() {
+    var box = el("cart-vide-undo");
+    if (box) { box.hidden = true; }
   }
 
   function majTotaux() {
@@ -643,11 +730,34 @@
     branchePaiement();
     majCta();
 
-    el("cart-vider").addEventListener("click", function () {
-      if (window.confirm("Vider le panier ?")) { window.PANIER.vider(); rend(); }
-    });
-
     el("cart-form").addEventListener("submit", envoyer);
+
+    /* Annulation du vidage : le panier revient tel qu'il etait, quantites
+       comprises. Le bouton n'existe que dans l'etat vide. */
+    var undo = el("cart-vide-undo-btn");
+    if (undo) {
+      undo.addEventListener("click", function () {
+        if (!dernierPanier || !dernierPanier.length) { return; }
+        var restaure = window.PANIER.remplacer(dernierPanier);
+        dernierPanier = null;
+        rend();
+        if (!restaure) {
+          alerte("Le panier n'a pas pu être rétabli : ajoutez les articles depuis le catalogue.");
+          return;
+        }
+        var b = el("cart-vider");
+        if (b) { b.focus(); }
+      });
+    }
+
+    /* Echap annule la confirmation, comme dans une boite de dialogue — mais
+       sans quitter la page ni perdre le panier. */
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape" && viderArme) {
+        ev.preventDefault();
+        annuleVider();
+      }
+    });
 
     /* Le panier peut changer depuis un autre onglet. */
     window.addEventListener("storage", function (ev) {

@@ -196,12 +196,19 @@
   /* ---------- regroupement ------------------------------------------------ */
   /* ---------- enseigne ---------------------------------------------------- */
   /* Un magasin des deux enseignes appartient aux deux reseaux : il reste
-     visible quel que soit le filtre, avec le logo de l'enseigne demandee. */
-  function brandVisible(i) {
-    if (brandFilter === "all") return true;
+     visible quel que soit le filtre, avec le logo de l'enseigne demandee.
+     "zt" ne garde que ces adresses-la — c'est un filtre, pas un etat de la
+     bascule : la carte montre alors les seuls points communs. */
+  function visiblePour(i, f) {
+    if (f === "all") return true;
     var b = STORES[i].b || 0;
-    if (brandFilter === "z") return b === 0 || b === 2;
-    return b === 1 || b === 2;
+    if (f === "z") return b === 0 || b === 2;
+    if (f === "t") return b === 1 || b === 2;
+    return b === 2;
+  }
+
+  function brandVisible(i) {
+    return visiblePour(i, brandFilter);
   }
 
   function brandTotal() {
@@ -217,6 +224,7 @@
   function clusterBrand(kind) {
     if (brandFilter === "z") return "z";
     if (brandFilter === "t") return "t";
+    if (brandFilter === "zt") return "zt";
     return kind;
   }
 
@@ -414,8 +422,17 @@
     var lastX = 0, lastY = 0;
     var moved = 0;
 
+    /* Les controles poses dans le viewport (fiche, legende, boutons) doivent
+       recevoir leur clic : sans cette garde, le pointerdown arme le glisser et
+       capture le pointeur, le clic est rejoue sur le viewport et le bouton ne
+       repond jamais. */
+    function dansUnControle(t) {
+      return !!(t.closest(".m3d-pin") || t.closest(".m3d-ui") ||
+                t.closest(".m3d-card") || t.closest(".m3d-legend"));
+    }
+
     el.viewport.addEventListener("pointerdown", function (e) {
-      if (e.target.closest(".m3d-pin") || e.target.closest(".m3d-ui")) return;
+      if (dansUnControle(e.target)) return;
       dragging = true;
       moved = 0;
       lastX = e.clientX;
@@ -464,12 +481,13 @@
     }
 
     el.viewport.addEventListener("wheel", function (e) {
+      if (dansUnControle(e.target)) return;
       e.preventDefault();
       zoomAt(e.clientX, e.clientY, e.deltaY < 0 ? 1 : -1);
     }, { passive: false });
 
     el.viewport.addEventListener("dblclick", function (e) {
-      if (e.target.closest(".m3d-ui")) return;
+      if (dansUnControle(e.target)) return;
       zoomAt(e.clientX, e.clientY, 1);
     });
   }
@@ -573,8 +591,10 @@
         '<p class="m3d-card-addr">' + escapeHtml(s.a) + "</p>" +
         (s.p ? '<a class="m3d-card-tel" href="' + telHref + '">' + escapeHtml(s.p) + "</a>" : "") +
         '<div class="m3d-card-actions">' +
-          '<a class="btn" href="https://earth.google.com/web/@' + coord(s.la) + "," + coord(s.ln) +
-            ',0a,1200d,35y,0h,0t,0r" target="_blank" rel="noopener">Google Earth</a>' +
+          /* La forme /web/@… est reecrite en @0,0 par Earth ; la forme /search/
+             conserve la cible et pose un repere sur le magasin. */
+          '<a class="btn" href="https://earth.google.com/web/search/' + coord(s.la) + "," + coord(s.ln) +
+            '" target="_blank" rel="noopener">Google Earth</a>' +
           '<a class="btn btn--outline" href="https://www.google.com/maps/dir/?api=1&destination=' +
             coord(s.la) + "," + coord(s.ln) + '" target="_blank" rel="noopener">Itin&eacute;raire</a>' +
         "</div>" +
@@ -853,11 +873,62 @@
 
   function bindLegend() {
     if (!el.legend || !el.legendBtn) return;
+
     el.legendBtn.addEventListener("click", function () {
       var open = el.legend.classList.toggle("is-open");
       el.legendBtn.setAttribute("aria-expanded", String(open));
       el.legendBtn.textContent = open ? "Masquer la l\u00e9gende" : "Voir la l\u00e9gende";
     });
+
+    /* Les trois lignes de la legende sont les filtres : la carte ne montre
+       plus une legende qui ne repond pas au clic. Un second appui sur la
+       ligne deja active revient a toutes les enseignes. */
+    if (el.legendItems) {
+      var items = el.legendItems.querySelectorAll("[data-brand]");
+      Array.prototype.forEach.call(items, function (b) {
+        b.addEventListener("click", function () {
+          var f = b.getAttribute("data-brand");
+          setBrand(brandFilter === f ? "all" : f);
+        });
+      });
+      ecritLegendes();
+    }
+
+    if (el.legendReset) {
+      el.legendReset.addEventListener("click", function () { setBrand("all"); });
+    }
+
+    paintLegend();
+  }
+
+  /* Comptes et libelles accessibles : le nombre sort des donnees, jamais d'un
+     chiffre ecrit a la main qui divergerait au premier ajout de magasin. */
+  function ecritLegendes() {
+    var n = { z: 0, t: 0, zt: 0 };
+    for (var i = 0; i < STORES.length; i++) {
+      var b = STORES[i].b || 0;
+      if (b === 0) { n.z++; }
+      else if (b === 1) { n.t++; }
+      else { n.z++; n.t++; n.zt++; }
+    }
+    /* Pas de aria-label : le texte visible (compteur inclus) reste la seule
+       source du nom accessible, donc jamais de desaccord entre les deux. */
+    ["z", "t", "zt"].forEach(function (f) {
+      var b = el.legendItems.querySelector('[data-brand="' + f + '"]');
+      if (!b) return;
+      var nb = b.querySelector(".m3d-legend-nb");
+      if (nb) nb.textContent = n[f];
+    });
+  }
+
+  function paintLegend() {
+    if (!el.legendItems) return;
+    var items = el.legendItems.querySelectorAll("[data-brand]");
+    Array.prototype.forEach.call(items, function (b) {
+      var on = b.getAttribute("data-brand") === brandFilter;
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    if (el.legendReset) el.legendReset.hidden = brandFilter === "all";
   }
 
   function bindSearch() {
@@ -882,7 +953,10 @@
     if (!el.brandSwitch) return;
 
     el.brandSwitch.addEventListener("click", function () {
-      setBrand(brandFilter === "z" ? "t" : "z");
+      /* all -> z -> t -> zt -> all : la bascule fait le tour des quatre vues,
+         dans le meme ordre que la legende. */
+      var suite = { all: "z", z: "t", t: "zt", zt: "all" };
+      setBrand(suite[brandFilter] || "z");
     });
 
     if (el.brandAll) {
@@ -893,6 +967,7 @@
   }
 
   function setBrand(next) {
+    if (!BRAND_STATE[next]) next = "all";
     if (brandFilter === next) return;
     brandFilter = next;
 
@@ -915,7 +990,8 @@
   var BRAND_STATE = {
     all: { now: "Zolpan + Tollens", next: "Voir Zolpan seulement", mark: "zt" },
     z: { now: "Zolpan seulement", next: "Voir Tollens seulement", mark: "z" },
-    t: { now: "Tollens seulement", next: "Voir Zolpan seulement", mark: "t" }
+    t: { now: "Tollens seulement", next: "Voir les deux enseignes", mark: "t" },
+    zt: { now: "Les deux enseignes", next: "Voir tout le r\u00e9seau", mark: "zt" }
   };
 
   function paintBrandSwitch() {
@@ -932,6 +1008,7 @@
     }
 
     if (el.brandAll) el.brandAll.hidden = brandFilter === "all";
+    paintLegend();
   }
 
   /* ---------- chrome ------------------------------------------------------- */
@@ -1019,6 +1096,8 @@
     el.note = document.getElementById("m3d-note");
     el.legend = document.getElementById("m3d-legend");
     el.legendBtn = document.getElementById("m3d-legend-btn");
+    el.legendItems = document.getElementById("m3d-legend-items");
+    el.legendReset = document.getElementById("m3d-legend-reset");
     el.zoomIn = document.getElementById("m3d-zoom-in");
     el.zoomOut = document.getElementById("m3d-zoom-out");
     el.zoomLabel = document.getElementById("m3d-zoom-label");
