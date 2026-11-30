@@ -155,27 +155,6 @@
     });
   }
 
-  /* ---------- Apparition au défilement ----------------------------------- */
-  function reveal() {
-    var items = document.querySelectorAll(".reveal");
-    if (!items.length) return;
-
-    if (!("IntersectionObserver" in window)) {
-      Array.prototype.forEach.call(items, function (el) { el.classList.add("is-in"); });
-      return;
-    }
-
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add("is-in");
-        io.unobserve(entry.target);
-      });
-    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.06 });
-
-    Array.prototype.forEach.call(items, function (el) { io.observe(el); });
-  }
-
   /* ---------- Inclinaison de la carte 3D --------------------------------- */
   function mapTilt() {
     var stage = document.querySelector(".map-stage");
@@ -289,7 +268,6 @@
     markToday();
     headerShadow();
     mobileMenu();
-    reveal();
     mapTilt();
     mapTabs();
     megaBar();

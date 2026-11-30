@@ -157,15 +157,15 @@ function Eur([double]$n) {
     return $n.ToString('0.00', $inv).Replace('.', ',') + ' €'
 }
 
-# Conseil du magasin, par famille. Texte propre a chaque famille : une fiche
-# ne doit pas etre un gabarit vide avec un nom different.
+# Conseil du magasin, par famille. Texte propre à chaque famille : une fiche
+# ne doit pas être un gabarit vide avec un nom différent.
 $conseils = @{
-    'interieur'   = "Sur un platre neuf, une sous-couche puis deux couches fines valent mieux qu'une couche epaisse : le film seche uniformement et la teinte ne marbre pas. Sur une ancienne peinture lessivable, un poncage leger au 120 suffit a donner l'accroche."
-    'facade'      = "Une facade se traite par le haut : on commence par les corniches et les tableaux, on finit par le bas. Par temps chaud, on peint le matin ou en fin d'apres-midi, jamais en plein soleil — le film tire trop vite et laisse des raccords."
-    'bois-metal'  = "Le bois et le metal demandent un support propre et degraisse avant tout. Sur metal, une couche d'accrochage anticorrosion avant la finition ; sur bois exterieur, un fond dur avant la laque ou la lasure."
-    'sols'        = "Un sol se prepare avant d'etre peint : depoussiere, degraisse, et toujours un primaire d'accrochage si le support poudre ou s'il est carrele. Respecter le temps de recouvrement indique sur le pot — c'est lui qui decide de la tenue."
-    'revetements' = "Un mur fissure se repare avant de se couvrir. La toile de verre ponte les microfissures, elle ne les supprime pas : on rebouche les trous, on laisse secher, puis on pose. Le papier intisse se decolle a sec, sans trempage."
-    'preparation' = "L'outillage fait la moitie du resultat. Un rouleau qui peluche dans la premiere couche se voit sous la lumiere rasante ; un bac stable evite de repeindre la bache. Le magasin tient les trois grains d'abrasif et les largeurs de pinceau qui vont avec."
+    'interieur'   = "Sur un plâtre neuf, une sous-couche puis deux couches fines valent mieux qu'une couche épaisse : le film sèche uniformément et la teinte ne marbre pas. Sur une ancienne peinture lessivable, un ponçage léger au 120 suffit à donner l'accroche."
+    'facade'      = "Une façade se traite par le haut : on commence par les corniches et les tableaux, on finit par le bas. Par temps chaud, on peint le matin ou en fin d'après-midi, jamais en plein soleil — le film tire trop vite et laisse des raccords."
+    'bois-metal'  = "Le bois et le métal demandent un support propre et dégraissé avant tout. Sur métal, une couche d'accrochage anticorrosion avant la finition ; sur bois extérieur, un fond dur avant laque ou lasure."
+    'sols'        = "Un sol se prépare avant d'être peint : dépoussiéré, dégraissé, et toujours un primaire d'accrochage si le support poudre ou s'il est carrelé. Respecter le temps de recouvrement indiqué sur le pot — c'est lui qui décide de la tenue."
+    'revetements' = "Un mur fissuré se répare avant de se couvrir. La toile de verre ponte les microfissures, elle ne les supprime pas : on rebouche les trous, on laisse sécher, puis on pose. Le papier intissé se décolle à sec, sans trempage."
+    'preparation' = "L'outillage fait la moitié du résultat. Un rouleau qui peluche dans la première couche se voit sous la lumière rasante ; un bac stable évite de repeindre la bâche. Le magasin tient les trois grains d'abrasif et les largeurs de pinceau qui vont avec."
 }
 
 # ------------------------------------------------------------------ Gabarit
