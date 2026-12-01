@@ -1006,7 +1006,7 @@
     launch.setAttribute("aria-expanded", "false");
     launch.setAttribute("aria-controls", "assistant-panel");
     launch.innerHTML =
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
       '<path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.6-.7L3 21l1.8-5A8.4 8.4 0 0 1 4 11.5 8.4 8.4 0 0 1 12.5 3 8.4 8.4 0 0 1 21 11.5Z"/></svg>' +
       "<span>Une question ?</span>";
 
@@ -1021,7 +1021,7 @@
         '<span class="asg-avatar" aria-hidden="true">Z</span>' +
         "<div><strong>Assistant Zolpan Tarbes</strong><span>Réponses locales · magasin de Tarbes</span></div>" +
         '<button class="asg-close" type="button" aria-label="Fermer l\'assistant">' +
-          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>' +
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>' +
         "</button>" +
       "</div>" +
       '<div class="asg-log" id="assistant-log" role="log" aria-live="polite" aria-atomic="false"></div>' +
@@ -1030,7 +1030,7 @@
         '<label class="sr-only" for="assistant-input">Votre question</label>' +
         '<input id="assistant-input" type="text" name="q" placeholder="Horaires, produit, teinte…" maxlength="200">' +
         '<button type="submit" aria-label="Envoyer la question">' +
-          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>' +
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>' +
         "</button>" +
       "</form>" +
       '<p class="asg-foot">Assistant automatique, réponses issues des fiches du magasin. Aucune donnée envoyée.</p>';

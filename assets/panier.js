@@ -272,7 +272,7 @@
     a.href = "panier.html";
     a.setAttribute("data-panier-lien", "");
     a.innerHTML =
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ' +
       'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
       '<path d="M6 6h15l-1.6 9H7.4L6 6Z"/><path d="M6 6 5 2H2"/>' +
       '<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg>' +
@@ -347,7 +347,7 @@
     dock.setAttribute("data-panier-lien", "");
     dock.innerHTML =
       '<span class="dock-ico" aria-hidden="true">' +
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" ' +
+        '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" ' +
         'stroke-linecap="round" stroke-linejoin="round"><path d="M6 6h15l-1.6 9H7.4L6 6Z"/>' +
         '<path d="M6 6 5 2H2"/><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg>' +
         '<span class="dock-nb" data-panier-nb hidden>0</span>' +
@@ -440,7 +440,7 @@
        repart de zero sans jouer sur les classes. */
     t.innerHTML =
       '<span class="pt-ico" aria-hidden="true">' +
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" ' +
+        '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" ' +
         'stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>' +
       '</span>' +
       '<span class="pt-txt">' +
@@ -449,7 +449,7 @@
       '</span>' +
       '<a class="pt-cta" href="panier.html">Voir</a>' +
       '<button type="button" class="pt-x" aria-label="Fermer la confirmation">' +
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
+        '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
         'stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>' +
       '</button>' +
       '<span class="pt-bar" aria-hidden="true"></span>';

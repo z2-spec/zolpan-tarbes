@@ -73,7 +73,7 @@
         '</div>' +
         '<p class="cline-total">' + euros(l.prix * l.qte) + '</p>' +
         '<button type="button" class="cline-del" aria-label="Retirer ' + esc(l.p.nom) + '">' +
-          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg>' +
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg>' +
         '</button>' +
       '</article>';
   }
@@ -119,7 +119,7 @@
       box.innerHTML =
         '<a class="btn btn--outline btn--sm" href="catalogue.html">Continuer les achats</a>' +
         '<button type="button" class="cart-vider" id="cart-vider">' +
-          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg>' +
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg>' +
           '<span>Vider le panier</span>' +
         '</button>';
       el("cart-vider").addEventListener("click", function () {
